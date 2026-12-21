@@ -8,10 +8,32 @@ export const api = axios.create({
     timeout: 10000,
 });
 
+/**
+ * Endpoints de autenticación públicos (permitAll en el backend).
+ *
+ * No llevan Bearer: el filtro JWT del backend evalúa cualquier cabecera
+ * Authorization antes del permitAll y responde 401 si el token guardado venció,
+ * lo que dejaba al usuario sin poder iniciar sesión. `/auth/password`,
+ * `/auth/logout`, `/auth/me` y `/auth/verificacion-email` exigen sesión y sí lo llevan.
+ */
+const AUTH_PUBLICOS = new Set([
+    '/auth/login',
+    '/auth/register',
+    '/auth/password/forgot',
+    '/auth/password/reset',
+    '/auth/verify-email',
+]);
+
+function esAuthPublico(url: string | undefined): boolean {
+    if (!url) return false;
+    const ruta = url.split('?')[0].replace(/^https?:\/\/[^/]+/, '').replace(/\/+$/, '');
+    return AUTH_PUBLICOS.has(ruta);
+}
+
 // Interceptor de Peticiones (Inyección del JWT)
 api.interceptors.request.use(
     (config) => {
-        if (typeof window !== 'undefined') {
+        if (typeof window !== 'undefined' && !esAuthPublico(config.url)) {
             const token = localStorage.getItem('auth_token');
 
             if (token && config.headers) {

@@ -30,6 +30,37 @@ describe('api', () => {
     expect(config.headers.Authorization).toBe('Bearer jwt-de-prueba');
   });
 
+  // Un token vencido guardado no puede viajar a los endpoints públicos de
+  // autenticación: el filtro JWT del backend lo rechaza con 401 antes de llegar
+  // al controlador y el usuario queda sin poder iniciar sesión.
+  it.each([
+    '/auth/login',
+    '/auth/register',
+    '/auth/password/forgot',
+    '/auth/password/reset',
+    '/auth/verify-email?token=abc',
+  ])('no inyecta el bearer en el endpoint público %s', async (url) => {
+    localStorage.setItem('auth_token', 'jwt-vencido');
+    const config: { url: string; headers: Record<string, string> } = { url, headers: {} };
+
+    await interceptores().request(config);
+
+    expect(config.headers.Authorization).toBeUndefined();
+    expect(localStorage.getItem('auth_token')).toBe('jwt-vencido');
+  });
+
+  it.each(['/auth/password', '/auth/logout', '/auth/me', '/auth/verificacion-email'])(
+    'sigue inyectando el bearer en el endpoint de sesión %s',
+    async (url) => {
+      localStorage.setItem('auth_token', 'jwt-de-prueba');
+      const config: { url: string; headers: Record<string, string> } = { url, headers: {} };
+
+      await interceptores().request(config);
+
+      expect(config.headers.Authorization).toBe('Bearer jwt-de-prueba');
+    },
+  );
+
   it('no inyecta cabecera si no hay token', async () => {
     const config: { headers: Record<string, string> } = { headers: {} };
 
