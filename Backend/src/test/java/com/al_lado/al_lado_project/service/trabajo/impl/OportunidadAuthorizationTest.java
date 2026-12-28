@@ -66,7 +66,7 @@ class OportunidadAuthorizationTest {
 
     private OportunidadLaboralServiceImpl service() {
         return new OportunidadLaboralServiceImpl(repository, empleadorRepository,
-                etiquetaRepository, mapper, trabajadorRepository, suscripcionService);
+                etiquetaRepository, mapper, trabajadorRepository, suscripcionService, evento -> { });
     }
 
     private static OportunidadLaboralDTO dto(Long id, Long autorId) {

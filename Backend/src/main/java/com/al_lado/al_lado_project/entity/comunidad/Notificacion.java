@@ -19,6 +19,8 @@ public class Notificacion {
     public static final String TIPO_POSTULACION_RECIBIDA = "POSTULACION_RECIBIDA";
     public static final String TIPO_POSTULACION_ESTADO = "POSTULACION_ESTADO";
     public static final String TIPO_SISTEMA = "SISTEMA";
+    /** Oferta nueva compatible con las especialidades del trabajador; referenciaId = id de la oferta. */
+    public static final String TIPO_NUEVA_OPORTUNIDAD = "NUEVA_OPORTUNIDAD";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

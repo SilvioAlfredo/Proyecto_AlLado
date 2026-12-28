@@ -1,17 +1,27 @@
 'use client';
 
+import Link from 'next/link';
 import { Empty } from '@/components/ui/shared';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { errorMessage } from '@/lib/errors';
 import { formatDate } from '@/lib/utils';
 import type { ConsultaNotificaciones } from '@/features/notificaciones/hooks/useNotificaciones';
+import type { NotificacionDTO } from '@/features/notificaciones/services/notificacionesService';
 
 const TIPO_LABEL: Record<string, string> = {
   POSTULACION_RECIBIDA: 'Postulación',
   POSTULACION_ESTADO: 'Estado',
   SISTEMA: 'Sistema',
+  NUEVA_OPORTUNIDAD: 'Oportunidad',
 };
+
+/** Ruta de la oferta para un aviso de oferta nueva compatible (#72/#52). */
+function enlaceOportunidad(n: NotificacionDTO): string | null {
+  return n.tipo === 'NUEVA_OPORTUNIDAD' && n.referenciaId != null
+    ? `/trabajador/oportunidades/${n.referenciaId}`
+    : null;
+}
 
 /**
  * Lista de notificaciones compartida por trabajador y empleador.
@@ -74,6 +84,14 @@ export function NotificacionesList({
                 </Badge>
               </div>
               <p className="mt-1 text-sm text-zinc-300">{n.mensaje}</p>
+              {enlaceOportunidad(n) && (
+                <Link
+                  href={enlaceOportunidad(n)!}
+                  className="mt-2 inline-block text-sm font-bold text-[#ffc107] hover:underline"
+                >
+                  Ver oportunidad
+                </Link>
+              )}
               <div className="mt-2 flex items-center justify-between">
                 <span className="text-xs text-zinc-400">
                   {n.fechaCreacion ? formatDate(n.fechaCreacion) : ''}

@@ -67,7 +67,7 @@ class OportunidadProyeccionTest {
         mapper = new OportunidadLaboralMapper(new EtiquetaMapper(),
                 new PostulacionResumenMapper(resumen), resumen);
         service = new OportunidadLaboralServiceImpl(repository, empleadorRepository,
-                etiquetaRepository, mapper, trabajadorRepository, suscripcionService);
+                etiquetaRepository, mapper, trabajadorRepository, suscripcionService, evento -> { });
     }
 
     @AfterEach

@@ -25,8 +25,8 @@ public class NotificacionDTO {
     @NotBlank(message = "El mensaje no puede estar vacío.")
     private String mensaje;
 
-    @Pattern(regexp = "POSTULACION_RECIBIDA|POSTULACION_ESTADO|SISTEMA",
-            message = "Tipo inválido. Valores permitidos: POSTULACION_RECIBIDA, POSTULACION_ESTADO, SISTEMA.")
+    @Pattern(regexp = "POSTULACION_RECIBIDA|POSTULACION_ESTADO|SISTEMA|NUEVA_OPORTUNIDAD",
+            message = "Tipo inválido. Valores permitidos: POSTULACION_RECIBIDA, POSTULACION_ESTADO, SISTEMA, NUEVA_OPORTUNIDAD.")
     private String tipo;
 
     private Long referenciaId;

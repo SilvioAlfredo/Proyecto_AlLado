@@ -5,7 +5,8 @@ export interface NotificacionDTO {
   destinatario?: { id: number; nombre: string; email: string };
   titulo: string;
   mensaje: string;
-  tipo?: 'POSTULACION_RECIBIDA' | 'POSTULACION_ESTADO' | 'SISTEMA' | string;
+  tipo?: 'POSTULACION_RECIBIDA' | 'POSTULACION_ESTADO' | 'SISTEMA' | 'NUEVA_OPORTUNIDAD' | string;
+  /** NUEVA_OPORTUNIDAD: id de la oferta; POSTULACION_*: id de la postulación. */
   referenciaId?: number;
   leida?: boolean;
   fechaCreacion?: string;

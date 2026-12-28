@@ -6248,7 +6248,7 @@ components:
           type: integer
           format: int64
         tipo:
-          pattern: POSTULACION_RECIBIDA|POSTULACION_ESTADO|SISTEMA
+          pattern: POSTULACION_RECIBIDA|POSTULACION_ESTADO|SISTEMA|NUEVA_OPORTUNIDAD
           type: string
         titulo:
           maxLength: 150

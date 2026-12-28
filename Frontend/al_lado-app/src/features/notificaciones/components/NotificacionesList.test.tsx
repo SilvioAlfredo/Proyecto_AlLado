@@ -121,6 +121,28 @@ describe('NotificacionesList', () => {
     await waitFor(() => expect(screen.getByTestId('contador')).toHaveTextContent('0'));
   });
 
+  it('enlaza un aviso de nueva oportunidad con el detalle de la oferta (#72/#52)', async () => {
+    vi.mocked(notificacionesService.listar).mockResolvedValue([
+      {
+        id: 21,
+        titulo: 'Nueva oportunidad compatible',
+        mensaje: 'Se publicó "Arreglo de cañería", que coincide con tus especialidades.',
+        tipo: 'NUEVA_OPORTUNIDAD',
+        referenciaId: 33,
+        leida: false,
+      },
+      ...notificaciones,
+    ]);
+
+    renderizar();
+
+    const enlace = await screen.findByRole('link', { name: 'Ver oportunidad' });
+    expect(enlace).toHaveAttribute('href', '/trabajador/oportunidades/33');
+    expect(screen.getByText('Oportunidad')).toBeInTheDocument();
+    // Los avisos de postulaciones siguen sin enlace a una oferta.
+    expect(screen.getAllByRole('link', { name: 'Ver oportunidad' })).toHaveLength(1);
+  });
+
   it('TC-NOTIF-004 muestra el error de lectura sin dejar la lista a medias', async () => {
     vi.mocked(notificacionesService.marcarLeida).mockRejectedValue(
       new Error('No tenés permiso para modificar esta notificación.'),

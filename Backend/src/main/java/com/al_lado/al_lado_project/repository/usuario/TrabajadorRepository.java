@@ -35,4 +35,18 @@ public interface TrabajadorRepository extends JpaRepository<Trabajador, Long> {
     @EntityGraph(attributePaths = {"especialidades", "horarios"})
     @Query("SELECT DISTINCT t FROM Trabajador t WHERE t.habilitado = true")
     List<Trabajador> findAllHabilitadosParaMatching();
+
+    /**
+     * RF-12/HU-09: ids de los trabajadores a avisar por una oferta nueva, en una sola
+     * consulta. Cuenta habilitada, al menos una especialidad entre {@code etiquetaIds}
+     * y alertas de nuevas ofertas activas (sin preferencias guardadas vale el valor
+     * por defecto, que es recibirlas). Excluye al autor de la oferta.
+     */
+    @Query("SELECT DISTINCT t.id FROM Trabajador t JOIN t.especialidades e " +
+            "LEFT JOIN t.preferenciaNotificacion p " +
+            "WHERE e.id IN :etiquetaIds AND t.habilitado = true " +
+            "AND (:autorId IS NULL OR t.id <> :autorId) " +
+            "AND (p.id IS NULL OR p.alertasNuevasOfertas = true)")
+    List<Long> findIdsParaAvisoNuevaOferta(@Param("etiquetaIds") java.util.Collection<Long> etiquetaIds,
+                                          @Param("autorId") Long autorId);
 }

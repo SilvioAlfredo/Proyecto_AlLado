@@ -8,6 +8,7 @@ import com.al_lado.al_lado_project.entity.trabajo.OportunidadLaboral;
 import com.al_lado.al_lado_project.entity.usuario.Empleador;
 import com.al_lado.al_lado_project.entity.usuario.Trabajador;
 import com.al_lado.al_lado_project.entity.usuario.Usuario;
+import com.al_lado.al_lado_project.event.OportunidadPublicadaEvent;
 import com.al_lado.al_lado_project.exception.BusinessRuleException;
 import com.al_lado.al_lado_project.exception.ResourceNotFoundException;
 import com.al_lado.al_lado_project.entity.trabajo.Etiqueta;
@@ -20,6 +21,7 @@ import com.al_lado.al_lado_project.repository.usuario.EmpleadorRepository;
 import com.al_lado.al_lado_project.mappers.trabajo.OportunidadLaboralMapper;
 import com.al_lado.al_lado_project.service.usuario.SuscripcionService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,6 +50,7 @@ public class OportunidadLaboralServiceImpl implements OportunidadLaboralService 
     private final OportunidadLaboralMapper mapper;
     private final TrabajadorRepository trabajadorRepository;
     private final SuscripcionService suscripcionService;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -349,6 +352,14 @@ public class OportunidadLaboralServiceImpl implements OportunidadLaboralService 
         // Se persiste la entidad con su ID asignado.
         OportunidadLaboral guardada = repository.save(oportunidad);
 
+        // RF-12/HU-09 (#72/#52): sólo el alta avisa a los trabajadores compatibles.
+        // El aviso corre después del commit (ver NotificacionNuevaOportunidadListener),
+        // así que si esta transacción se revierte nadie recibe nada. Editar, cerrar o
+        // reactivar la misma oferta no vuelve a avisar.
+        if (esNueva && guardada != null && guardada.getId() != null) {
+            eventPublisher.publishEvent(new OportunidadPublicadaEvent(guardada.getId()));
+        }
+
         return mapper.toDTO(guardada);
     }
 
@@ -498,7 +509,7 @@ public class OportunidadLaboralServiceImpl implements OportunidadLaboralService 
         Set<String> etiquetasOferta = oportunidad.getEtiquetas() == null ? Set.of()
                 : oportunidad.getEtiquetas().stream()
                         .map(Etiqueta::getNombre)
-                        .map(this::normalizarTexto)
+                        .map(OportunidadLaboralServiceImpl::normalizarTexto)
                         .filter(nombre -> !nombre.isEmpty())
                         .collect(Collectors.toSet());
         return trabajadorRepository.findAllHabilitadosParaMatching().stream()
@@ -586,7 +597,12 @@ public class OportunidadLaboralServiceImpl implements OportunidadLaboralService 
         return 2 * radioTierraKm * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    private String normalizarTexto(String texto) {
+    /**
+     * Forma comparable de un nombre de etiqueta: sin espacios extremos, sin tildes,
+     * en minúsculas y con espacios simples. La comparten el matching de candidatos y
+     * el aviso de ofertas nuevas para que ambos consideren iguales las mismas etiquetas.
+     */
+    static String normalizarTexto(String texto) {
         if (texto == null) {
             return "";
         }

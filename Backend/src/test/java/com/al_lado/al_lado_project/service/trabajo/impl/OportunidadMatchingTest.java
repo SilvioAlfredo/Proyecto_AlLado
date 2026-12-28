@@ -61,7 +61,7 @@ class OportunidadMatchingTest {
                 (method, args) -> "findAllHabilitadosParaMatching".equals(method) ? trabajadores : null);
 
         OportunidadLaboralServiceImpl service = new OportunidadLaboralServiceImpl(
-                repository, null, null, null, trabajadorRepository, null);
+                repository, null, null, null, trabajadorRepository, null, null);
 
         List<CandidatoMatchingDTO> resultado = service.candidatosParaOportunidad(5L, 10);
 
