@@ -10,7 +10,7 @@ import {
   fecha,
 } from '@/features/empleador/components/EmployerUI';
 import { PageHeader, Tabs, Empty } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { OportunidadLaboralDTO } from '@/types/trabajo';
 export default function MisSolicitudesPage() {
@@ -48,8 +48,11 @@ export default function MisSolicitudesPage() {
         title="Mis solicitudes"
         subtitle="Administrá tus publicaciones y las propuestas que recibiste."
         action={
-          <Link href="/empleador/solicitudes/nueva">
-            <Button>+ Nueva solicitud</Button>
+          <Link
+            href="/empleador/solicitudes/nueva"
+            className={buttonVariants()}
+          >
+            + Nueva solicitud
           </Link>
         }
       />
@@ -85,7 +88,7 @@ export default function MisSolicitudesPage() {
       />
       <QueryStatus pending={solicitudes.isPending} error={solicitudes.error} />
       <Feedback error={error} />
-      <div className="grid gap-5 xl:grid-cols-[1fr_250px]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_250px]">
         <section className="space-y-4">
           {!solicitudes.isPending && !solicitudes.error && !filtered.length && (
             <Empty mensaje="Sin solicitudes en este filtro." />
@@ -107,8 +110,11 @@ export default function MisSolicitudesPage() {
                 {o.postulaciones?.length ?? 0} postulantes
               </p>
               <div className="flex flex-wrap items-center gap-3">
-                <Link href={`/empleador/candidatos?oportunidadId=${o.id}`}>
-                  <Button size="sm">Ver postulantes</Button>
+                <Link
+                  href={`/empleador/candidatos?oportunidadId=${o.id}`}
+                  className={buttonVariants({ size: 'sm' })}
+                >
+                  Ver postulantes
                 </Link>
                 <Link
                   className="text-sm text-zinc-300"

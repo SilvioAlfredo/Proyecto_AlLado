@@ -18,7 +18,7 @@ export function Feedback({ error, success }: { error?: unknown; success?: string
       {!!error && (
         <p
           role="alert"
-          className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300"
+          className="rounded-xl border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-300 wrap-anywhere"
         >
           {errorMessage(error)}
         </p>

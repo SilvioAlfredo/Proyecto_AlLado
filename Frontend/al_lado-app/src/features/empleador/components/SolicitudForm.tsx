@@ -7,7 +7,7 @@ import { useEmpleador } from '../hooks/useEmpleador';
 import { oportunidadesService } from '@/features/oportunidades/services/oportunidadService';
 import { etiquetasService } from '@/features/oportunidades/services/etiquetasService';
 import { PageHeader } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, Feedback, control, panel, QueryStatus } from './EmployerUI';
 import type { OportunidadLaboralDTO } from '@/types/trabajo';
 
@@ -40,7 +40,7 @@ export function SolicitudForm({ initial }: { initial?: OportunidadLaboralDTO }) 
           </Link>
         }
       />
-      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         <form
           className={`${panel} space-y-5`}
           onSubmit={async (e) => {
@@ -155,10 +155,11 @@ export function SolicitudForm({ initial }: { initial?: OportunidadLaboralDTO }) 
             </select>
           </Field>
           <div className="flex justify-end gap-3">
-            <Link href="/empleador/solicitudes">
-              <Button variant="outline" type="button">
-                Cancelar
-              </Button>
+            <Link
+              href="/empleador/solicitudes"
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              Cancelar
             </Link>
             <Button disabled={busy || !tags.data || !perfil.data} type="submit">
               {busy ? 'Guardando…' : initial ? 'Guardar cambios' : 'Publicar solicitud'}

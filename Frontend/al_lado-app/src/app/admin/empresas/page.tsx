@@ -7,7 +7,7 @@ import { gestionService } from '@/features/admin/services/gestionService';
 import { Pagination } from '@/features/admin/components/Pagination';
 import { LoadError } from '@/features/admin/components/Feedback';
 import { PageHeader, Empty, Tabs } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { errorMessage } from '@/lib/errors';
 
@@ -93,7 +93,7 @@ export default function Page() {
                   <p className="text-sm text-zinc-400">
                     CUIT: {item.perfil?.cuit || 'Sin registrar'}
                   </p>
-                  <p className="text-sm">
+                  <p className="text-sm wrap-anywhere">
                     {item.empleador?.nombre} · {item.empleador?.email}
                   </p>
                   {item.empleador?.id && (
@@ -103,10 +103,9 @@ export default function Page() {
                           ? `/admin/empresas/${item.empleador.id}`
                           : `/admin/personas/empleadores/${item.empleador.id}`
                       }
+                      className={buttonVariants({ variant: 'outline' })}
                     >
-                      <Button variant="outline">
-                        {item.perfil ? 'Revisar empresa' : 'Ver empleador'}
-                      </Button>
+                      {item.perfil ? 'Revisar empresa' : 'Ver empleador'}
                     </Link>
                   )}
                 </article>

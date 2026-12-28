@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEmpleador } from '@/features/empleador/hooks/useEmpleador';
 import { favoritosService } from '@/features/comunidad/services/favoritosService';
 import { PageHeader, Avatar, Empty } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Feedback, QueryStatus, panel } from '@/features/empleador/components/EmployerUI';
 export default function Page() {
   const { userId, favoritos } = useEmpleador();
@@ -17,8 +17,11 @@ export default function Page() {
         title="Tu gente de confianza."
         subtitle="Volvé a encontrar a los profesionales que guardaste."
         action={
-          <Link href="/empleador/trabajadores">
-            <Button>Explorar trabajadores</Button>
+          <Link
+            href="/empleador/trabajadores"
+            className={buttonVariants()}
+          >
+            Explorar trabajadores
           </Link>
         }
       />

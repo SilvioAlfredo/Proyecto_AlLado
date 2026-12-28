@@ -5,7 +5,7 @@ import { useEmpleador } from '@/features/empleador/hooks/useEmpleador';
 import { postulacionesService } from '@/features/postulaciones/services/postulacionesService';
 import { panel, QueryStatus, Feedback } from '@/features/empleador/components/EmployerUI';
 import { PageHeader, Tabs, Empty, Avatar } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 export default function ContratosPage() {
   const { propuestas, refresh } = useEmpleador();
   const [tab, setTab] = useState('TODAS');
@@ -86,8 +86,11 @@ export default function ContratosPage() {
                 {busy === p.id ? 'Guardando…' : 'Marcar como completado'}
               </Button>
             ) : (
-              <Link href={`/empleador/valoraciones?trabajadorId=${p.autor?.id}`}>
-                <Button>Valorar trabajo</Button>
+              <Link
+                href={`/empleador/valoraciones?trabajadorId=${p.autor?.id}`}
+                className={buttonVariants()}
+              >
+                Valorar trabajo
               </Link>
             )}
           </article>

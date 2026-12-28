@@ -8,7 +8,7 @@ import { gestionService } from '@/features/admin/services/gestionService';
 import { LoadError } from '@/features/admin/components/Feedback';
 import { Pagination } from '@/features/admin/components/Pagination';
 import { PageHeader, Tabs, Empty, Note } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { errorMessage } from '@/lib/errors';
 import { formatDate } from '@/lib/utils';
@@ -45,8 +45,11 @@ function ReportesContent() {
         title="Reportes"
         subtitle="Revisá los avisos de la comunidad."
         action={
-          <Link href="/admin/foro">
-            <Button variant="outline">Foro y valoraciones</Button>
+          <Link
+            href="/admin/foro"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            Foro y valoraciones
           </Link>
         }
       />
@@ -135,7 +138,7 @@ function ReportesContent() {
                 >
                   <div className="flex justify-between gap-2 text-xs">
                     <span className="text-[#ffc107]">{report.estado}</span>
-                    <span className="text-zinc-500">
+                    <span className="text-zinc-400">
                       {formatDate(report.fechaCreacion)}
                     </span>
                   </div>
@@ -149,10 +152,11 @@ function ReportesContent() {
                   <p className="text-xs text-zinc-400">
                     Reportado: {report.reportado?.nombre || 'No especificado'}
                   </p>
-                  <Link href={`/admin/reportes/${report.id}`}>
-                    <Button variant="outline" size="sm">
-                      Ver detalle
-                    </Button>
+                  <Link
+                    href={`/admin/reportes/${report.id}`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    Ver detalle
                   </Link>
                 </article>
               ))}

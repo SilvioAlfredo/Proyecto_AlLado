@@ -50,7 +50,7 @@ function Content() {
         }
       />
       <QueryStatus pending={propuestas.isPending} error={propuestas.error} />
-      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         <form
           className={`${panel} space-y-5`}
           onSubmit={async (e) => {

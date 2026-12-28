@@ -75,7 +75,7 @@ export function SuscripcionAdminDetail({ id }: { id: number }) {
       {mutation.isSuccess && sub && (
         <Feedback success message="Suscripción cancelada. El registro se conserva." />
       )}
-      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="space-y-5">
           <div className="space-y-2 rounded-2xl border border-[#2e2e33] bg-[#1a1a1c] p-5">
             <h2 className="text-lg font-bold">{sub.usuario?.nombre}</h2>
@@ -94,7 +94,7 @@ export function SuscripcionAdminDetail({ id }: { id: number }) {
                 ['Fecha de fin', calendarDate(sub.fechaFin)],
               ].map(([label, value]) => (
                 <div key={label}>
-                  <dt className="text-xs text-zinc-500">{label}</dt>
+                  <dt className="text-xs text-zinc-400">{label}</dt>
                   <dd className="text-sm">{value}</dd>
                 </div>
               ))}

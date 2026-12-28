@@ -141,7 +141,7 @@ export default function Page() {
             </div>
             <p className="mt-3 text-sm text-zinc-300">{siguientePaso}</p>
           </section>
-          <div className="grid items-start gap-5 lg:grid-cols-[1fr_280px]">
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
             <EmpresaForm
               key={userId}
               initial={perfilEmpresa}

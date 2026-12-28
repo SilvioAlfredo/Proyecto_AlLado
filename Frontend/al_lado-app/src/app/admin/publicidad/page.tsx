@@ -7,7 +7,7 @@ import { gestionService } from '@/features/admin/services/gestionService';
 import { Pagination } from '@/features/admin/components/Pagination';
 import { LoadError } from '@/features/admin/components/Feedback';
 import { PageHeader, Empty, Tabs } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { errorMessage } from '@/lib/errors';
 import { publicidadState } from '@/features/admin/lib/publicidad';
@@ -29,8 +29,11 @@ export default function Page() {
         title="Publicidad"
         subtitle="Administrá los anuncios y su vigencia."
         action={
-          <Link href="/admin/publicidad/nueva">
-            <Button>Nueva publicidad</Button>
+          <Link
+            href="/admin/publicidad/nueva"
+            className={buttonVariants()}
+          >
+            Nueva publicidad
           </Link>
         }
       />
@@ -92,14 +95,17 @@ export default function Page() {
                   <p className="text-xs text-[#ffc107]">{publicidadState(item)}</p>
                   <h2 className="text-xl font-bold">{item.titulo}</h2>
                   <p className="text-sm text-zinc-400">{item.contenido}</p>
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-zinc-400 wrap-anywhere">
                     {item.anunciante?.nombre} · {item.anunciante?.email}
                   </p>
                   <p className="text-sm">
                     {calendarDate(item.fechaInicio)} — {calendarDate(item.fechaFin)}
                   </p>
-                  <Link href={`/admin/publicidad/${item.id}`}>
-                    <Button variant="outline">Editar publicidad</Button>
+                  <Link
+                    href={`/admin/publicidad/${item.id}`}
+                    className={buttonVariants({ variant: 'outline' })}
+                  >
+                    Editar publicidad
                   </Link>
                 </article>
               ))}

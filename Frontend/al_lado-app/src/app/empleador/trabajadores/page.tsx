@@ -9,7 +9,7 @@ import { etiquetasService } from '@/features/oportunidades/services/etiquetasSer
 import { favoritosService } from '@/features/comunidad/services/favoritosService';
 import { useEmpleador } from '@/features/empleador/hooks/useEmpleador';
 import { PageHeader, Avatar, Empty } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import {
   Field,
   Feedback,
@@ -62,8 +62,11 @@ function Content() {
         title="Encontrá profesionales."
         subtitle="Explorá perfiles y contactá a quienes pueden ayudarte."
         action={
-          <Link href="/empleador/favoritos">
-            <Button variant="outline">Ver favoritos</Button>
+          <Link
+            href="/empleador/favoritos"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            Ver favoritos
           </Link>
         }
       />
@@ -111,15 +114,15 @@ function Content() {
           return (
             <article key={t.id} className={`${panel} space-y-4`}>
               <div className="flex items-start justify-between gap-3">
-                <div className="flex gap-3">
+                <div className="flex min-w-0 gap-3">
                   <Avatar nombre={t.nombre} />
-                  <div>
+                  <div className="min-w-0 break-words">
                     <h2 className="font-bold">{t.nombre}</h2>
                     <p className="mt-1 text-xs text-zinc-400">
                       {t.especialidades?.map((e) => e.nombre).join(' · ') ||
                         'Sin especialidades registradas'}
                     </p>
-                    <p className="mt-1 text-xs text-zinc-500">{t.sector}</p>
+                    <p className="mt-1 text-xs text-zinc-400">{t.sector}</p>
                   </div>
                 </div>
                 <button

@@ -40,7 +40,7 @@ export function Dialog({ isOpen, onClose, title, children }: DialogProps) {
           {title && <h3 className="text-lg font-bold text-white">{title}</h3>}
           <button
             onClick={onClose}
-            className="text-zinc-500 hover:text-white rounded-md p-1 focus:outline-none"
+            className="text-zinc-400 hover:text-white rounded-md p-1 focus:outline-none"
             aria-label="Cerrar modal"
           >
             ✕

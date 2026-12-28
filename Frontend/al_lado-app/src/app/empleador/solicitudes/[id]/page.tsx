@@ -12,7 +12,7 @@ import {
   QueryStatus,
   fecha,
 } from '@/features/empleador/components/EmployerUI';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 export default function Page() {
   const { id } = useParams<{ id: string }>();
   const { solicitudes, propuestas, refresh } = useEmpleador();
@@ -43,13 +43,16 @@ export default function Page() {
         title={o.titulo}
         subtitle={`Publicada ${fecha(o.fechaCreacion)} · ${o.ubicacion}`}
         action={
-          <Link href={`/empleador/solicitudes/${o.id}/editar`}>
-            <Button variant="outline">Editar solicitud</Button>
+          <Link
+            href={`/empleador/solicitudes/${o.id}/editar`}
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            Editar solicitud
           </Link>
         }
       />
       <Feedback error={error} />
-      <div className="grid gap-5 lg:grid-cols-[1fr_270px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_270px]">
         <div className="space-y-5">
           <section className={`${panel} space-y-4`}>
             <span className="text-sm font-bold text-[#ffc107]">
@@ -102,8 +105,11 @@ export default function Page() {
                   Marcar como completado
                 </Button>
               ) : (
-                <Link href={`/empleador/valoraciones?trabajadorId=${p.autor?.id}`}>
-                  <Button>Valorar trabajo</Button>
+                <Link
+                  href={`/empleador/valoraciones?trabajadorId=${p.autor?.id}`}
+                  className={buttonVariants()}
+                >
+                  Valorar trabajo
                 </Link>
               )}
             </section>
@@ -119,8 +125,11 @@ export default function Page() {
           <p className="text-sm text-zinc-400">
             {posts.filter((p) => p.estado === 'PENDIENTE').length} pendientes
           </p>
-          <Link href={`/empleador/candidatos?oportunidadId=${o.id}`}>
-            <Button className="w-full">Ver postulantes</Button>
+          <Link
+            href={`/empleador/candidatos?oportunidadId=${o.id}`}
+            className={buttonVariants({ className: 'w-full' })}
+          >
+            Ver postulantes
           </Link>
           <hr className="border-[#30302f]" />
           <h3 className="font-bold">Estado de la publicación</h3>

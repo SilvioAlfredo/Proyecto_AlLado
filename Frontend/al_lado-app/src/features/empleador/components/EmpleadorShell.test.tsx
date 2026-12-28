@@ -13,6 +13,25 @@ vi.mock('@/features/auth/hooks/useAuth', () => ({
 }));
 
 describe('EmpleadorShell', () => {
+  it('el menú móvil se oculta en el mismo breakpoint en que aparece la barra lateral (#114)', () => {
+    render(
+      <EmpleadorShell>
+        <p>Contenido</p>
+      </EmpleadorShell>,
+    );
+
+    const lateral = screen.getByRole('complementary', { name: 'Espacio empleador' });
+    const conmutador = screen.getByRole('button', { name: /espacio empleador/i });
+    const muestraLateral = lateral.className.match(/\b(sm|md|lg|xl):flex\b/)?.[1];
+    const ocultaConmutador = conmutador.parentElement!.className.match(/\b(sm|md|lg|xl):hidden\b/)?.[1];
+
+    // Antes: el conmutador se ocultaba en md y la barra recién aparecía en lg,
+    // así que entre 768 y 1023 px no había navegación del empleador.
+    expect(lateral).toHaveClass('hidden');
+    expect(muestraLateral).toBeDefined();
+    expect(ocultaConmutador).toBe(muestraLateral);
+  });
+
   it('la barra lateral y sus menús tienen nombre accesible', () => {
     render(
       <EmpleadorShell>

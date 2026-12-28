@@ -498,7 +498,7 @@ export function PersonaDetail({ id, role }: { id: number; role: Role }) {
                   </p>
                   <h3 className="font-semibold">{offer.titulo}</h3>
                   <p className="text-sm text-zinc-400">{offer.contenido}</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-zinc-400">
                     {offer.ubicacion} · {offer.rangoSalarial}
                   </p>
                   <Link

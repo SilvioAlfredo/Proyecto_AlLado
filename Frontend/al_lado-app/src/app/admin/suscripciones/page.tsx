@@ -8,7 +8,7 @@ import { LoadError } from '@/features/admin/components/Feedback';
 import { Pagination } from '@/features/admin/components/Pagination';
 import { PageHeader, Tabs, Empty, Note } from '@/components/ui/shared';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { calendarDate, subscriptionState } from '@/features/admin/lib/aportes';
 import { errorMessage } from '@/lib/errors';
 
@@ -28,8 +28,11 @@ export default function SuscripcionesPage() {
         title="Suscripciones"
         subtitle="Plan y vigencia de cada usuario."
         action={
-          <Link href="/admin/donaciones">
-            <Button variant="outline">Ver transferencias</Button>
+          <Link
+            href="/admin/donaciones"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            Ver transferencias
           </Link>
         }
       />
@@ -97,15 +100,16 @@ export default function SuscripcionesPage() {
                     <p className="break-all text-sm text-zinc-400">
                       {sub.usuario?.email}
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       Inicio: {calendarDate(sub.fechaInicio)} · Fin:{' '}
                       {calendarDate(sub.fechaFin)}
                     </p>
                   </div>
-                  <Link href={`/admin/suscripciones/${sub.id}`}>
-                    <Button variant="outline" size="sm">
-                      Ver detalle
-                    </Button>
+                  <Link
+                    href={`/admin/suscripciones/${sub.id}`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    Ver detalle
                   </Link>
                 </article>
               ))}

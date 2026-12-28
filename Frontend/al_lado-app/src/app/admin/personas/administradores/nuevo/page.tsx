@@ -7,7 +7,7 @@ import { administradoresService } from '@/features/usuario/services/administrado
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { PageHeader, Note } from '@/components/ui/shared';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Feedback } from '@/features/admin/components/Feedback';
 import { errorMessage } from '@/lib/errors';
 
@@ -48,7 +48,7 @@ export default function AgregarAdministradorPage() {
         title="Agregar administrador"
         subtitle="Creá una cuenta de acceso al panel."
       />
-      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         <form
           className="space-y-4 rounded-2xl border border-[#2e2e33] bg-[#1a1a1c] p-6"
           onSubmit={(event) => {
@@ -123,10 +123,11 @@ export default function AgregarAdministradorPage() {
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending ? 'Creando…' : 'Crear administrador'}
             </Button>
-            <Link href="/admin/personas?rol=ADMIN">
-              <Button type="button" variant="outline">
-                Volver
-              </Button>
+            <Link
+              href="/admin/personas?rol=ADMIN"
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              Volver
             </Link>
           </div>
         </form>
@@ -143,7 +144,7 @@ export default function AgregarAdministradorPage() {
             caracteres.
           </p>
           {userId && (
-            <p className="text-xs text-zinc-500">Sesión de administrador identificada.</p>
+            <p className="text-xs text-zinc-400">Sesión de administrador identificada.</p>
           )}
         </aside>
       </div>

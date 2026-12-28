@@ -128,7 +128,9 @@ function Perfil({ trabajador }: { trabajador: TrabajadorDTO }) {
       </div>
       {!editando ? (
         <div className="space-y-4">
-          <h2 className="text-xl font-bold">{trabajador.nombre}</h2>
+          <h2 className="text-xl font-bold">
+            {trabajador.nombre?.trim() || 'Nombre sin completar'}
+          </h2>
           <p>{trabajador.sector || 'Sector sin completar'}</p>
           <p>{trabajador.email}</p>
           <p>{trabajador.telefono || 'Teléfono sin completar'}</p>

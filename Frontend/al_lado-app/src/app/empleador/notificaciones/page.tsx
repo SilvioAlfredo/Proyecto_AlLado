@@ -12,7 +12,7 @@ export default function EmpleadorNotificacionesPage() {
   const consulta = useNotificaciones(userId);
 
   if (!userId) {
-    return <p className="text-sm text-zinc-500">Cargando notificaciones...</p>;
+    return <p className="text-sm text-zinc-400">Cargando notificaciones...</p>;
   }
 
   return (

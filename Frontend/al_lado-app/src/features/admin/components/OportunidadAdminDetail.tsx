@@ -287,7 +287,7 @@ export function OportunidadAdminDetail({ id }: { id: number }) {
           }}
         />
       )}
-      <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <section className="space-y-5">
           <div className="space-y-3 rounded-2xl border border-[#2e2e33] bg-[#1a1a1c] p-5">
             <p className="text-xs text-[#ffc107]">

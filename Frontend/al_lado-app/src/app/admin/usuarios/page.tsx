@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ScrollableRegion } from '@/components/ui/ScrollableRegion';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { trabajadorService } from '@/features/usuario/services/trabajadorService';
 import { empleadorService } from '@/features/usuario/services/empleadorService';
 import { usuariosService } from '@/features/usuario/services/usuariosService';
@@ -132,17 +132,17 @@ export default function AdminUsuariosPage() {
                   </td>
                   <td className="p-4">
                     <div className="flex gap-2">
-                      <Link href={`/admin/usuarios/${t.id}`}>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className={
+                      <Link
+                        href={`/admin/usuarios/${t.id}`}
+                        className={buttonVariants({
+                          variant: 'outline',
+                          size: 'sm',
+                          className:
                             'border-[#2e2e33] text-zinc-300 hover:border-[#ffc107] ' +
-                            'hover:text-[#ffc107]'
-                          }
-                        >
-                          Ver
-                        </Button>
+                            'hover:text-[#ffc107]',
+                        })}
+                      >
+                        Ver
                       </Link>
                       <Button
                         size="sm"
@@ -175,17 +175,17 @@ export default function AdminUsuariosPage() {
                   </td>
                   <td className="p-4">
                     <div className="flex gap-2">
-                      <Link href={`/admin/usuarios/${e.id}`}>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className={
+                      <Link
+                        href={`/admin/usuarios/${e.id}`}
+                        className={buttonVariants({
+                          variant: 'outline',
+                          size: 'sm',
+                          className:
                             'border-[#2e2e33] text-zinc-300 hover:border-[#ffc107] ' +
-                            'hover:text-[#ffc107]'
-                          }
-                        >
-                          Ver
-                        </Button>
+                            'hover:text-[#ffc107]',
+                        })}
+                      >
+                        Ver
                       </Link>
                       <Button
                         size="sm"

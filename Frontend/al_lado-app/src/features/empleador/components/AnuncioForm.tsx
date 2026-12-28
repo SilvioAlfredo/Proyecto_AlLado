@@ -7,7 +7,7 @@ import { publicidadesService } from '@/features/comunidad/services/moderacionSer
 import type { PublicidadDTO } from '@/types/comunidad';
 import { Field, Feedback, control, panel, fecha } from './EmployerUI';
 import { PageHeader, Note } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 export function AnuncioForm({ initial }: { initial?: PublicidadDTO }) {
   const { perfil, refresh } = useEmpleador();
   const router = useRouter();
@@ -34,7 +34,7 @@ export function AnuncioForm({ initial }: { initial?: PublicidadDTO }) {
           </Link>
         }
       />
-      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <form
           className={`${panel} space-y-4`}
           onSubmit={async (e) => {
@@ -135,10 +135,11 @@ export function AnuncioForm({ initial }: { initial?: PublicidadDTO }) {
             </label>
           )}
           <div className="flex justify-end gap-3">
-            <Link href="/empleador/anuncios">
-              <Button type="button" variant="outline">
-                Cancelar
-              </Button>
+            <Link
+              href="/empleador/anuncios"
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              Cancelar
             </Link>
             <Button type="submit" disabled={busy || !perfil.data}>
               {busy ? 'Guardando…' : 'Guardar anuncio'}

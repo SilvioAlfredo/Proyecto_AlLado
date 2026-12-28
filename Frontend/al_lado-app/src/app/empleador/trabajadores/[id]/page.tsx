@@ -57,7 +57,7 @@ export default function Page() {
         }
       />
       <Feedback error={error || favoritos.error} />
-      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="space-y-5">
           <section className={`${panel} flex flex-wrap items-center gap-4`}>
             <Avatar nombre={t.nombre} size="lg" />

@@ -24,7 +24,7 @@ export function Tabs({ tabs, activeTab, onChange }: TabsProps) {
             'px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors',
             activeTab === tab.id
               ? 'border-[#ffc107] text-[#ffc107]'
-              : 'border-transparent text-zinc-500 hover:text-zinc-300 hover:border-zinc-600'
+              : 'border-transparent text-zinc-400 hover:text-zinc-300 hover:border-zinc-600'
           )}
         >
           {tab.label}

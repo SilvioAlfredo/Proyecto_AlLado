@@ -10,7 +10,7 @@ import { administradoresService } from '@/features/usuario/services/administrado
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { PageHeader, Tabs, Avatar, Empty, Note } from '@/components/ui/shared';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Feedback, LoadError } from '@/features/admin/components/Feedback';
 import { errorMessage } from '@/lib/errors';
 
@@ -58,8 +58,11 @@ function PersonasContent() {
         eyebrow="Personas"
         title="Consultá los perfiles de la comunidad"
         action={
-          <Link href="/admin/personas/administradores/nuevo">
-            <Button>Agregar administrador</Button>
+          <Link
+            href="/admin/personas/administradores/nuevo"
+            className={buttonVariants()}
+          >
+            Agregar administrador
           </Link>
         }
       />
@@ -154,7 +157,7 @@ function PersonasContent() {
                         {person.id === userId ? ' (vos)' : ''}
                       </h2>
                       <p className="break-all text-sm text-zinc-400">{person.email}</p>
-                      <p className="text-xs text-zinc-500">
+                      <p className="text-xs text-zinc-400">
                         {person.telefono || 'Sin teléfono'}
                         {person.habilitado === false ? ' · Cuenta suspendida' : ''}
                       </p>
@@ -167,10 +170,9 @@ function PersonasContent() {
                         (tab === 'TRABAJADOR' ? 'trabajadores' : 'empleadores') +
                         `/${person.id}`
                       }
+                      className={buttonVariants({ variant: 'outline', size: 'sm' })}
                     >
-                      <Button size="sm" variant="outline">
-                        Ver ficha
-                      </Button>
+                      Ver ficha
                     </Link>
                   ) : (
                     <div className="flex items-center gap-2">

@@ -8,7 +8,7 @@ import { LoadError } from '@/features/admin/components/Feedback';
 import { Pagination } from '@/features/admin/components/Pagination';
 import { PageHeader, Tabs, Empty, Note } from '@/components/ui/shared';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { errorMessage } from '@/lib/errors';
 import { formatDate } from '@/lib/utils';
 import { money } from '@/features/admin/lib/aportes';
@@ -29,8 +29,11 @@ export default function DonacionesPage() {
         title="Transferencias y donaciones"
         subtitle="Registros declarados por los usuarios."
         action={
-          <Link href="/admin/suscripciones">
-            <Button variant="outline">Ver suscripciones</Button>
+          <Link
+            href="/admin/suscripciones"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            Ver suscripciones
           </Link>
         }
       />
@@ -100,12 +103,13 @@ export default function DonacionesPage() {
                   <p className="text-xs text-zinc-400">
                     {formatDate(item.fechaDonacion)}
                   </p>
-                  <Link href={`/admin/donaciones/${item.id}`}>
-                    <Button size="sm" variant="outline">
-                      {item.estado === 'PENDIENTE'
-                        ? 'Verificar transferencia'
-                        : 'Ver detalle'}
-                    </Button>
+                  <Link
+                    href={`/admin/donaciones/${item.id}`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    {item.estado === 'PENDIENTE'
+                      ? 'Verificar transferencia'
+                      : 'Ver detalle'}
                   </Link>
                 </article>
               ))}

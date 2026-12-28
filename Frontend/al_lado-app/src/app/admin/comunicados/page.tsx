@@ -8,7 +8,7 @@ import { comunicadosService } from '@/features/comunidad/services/moderacionServ
 import { Feedback, LoadError } from '@/features/admin/components/Feedback';
 import { Pagination } from '@/features/admin/components/Pagination';
 import { PageHeader, Empty, Note } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { errorMessage } from '@/lib/errors';
 import { formatDate } from '@/lib/utils';
@@ -50,8 +50,11 @@ export default function ComunicadosPage() {
         title="Comunicados"
         subtitle="Mensajes publicados desde AlLado."
         action={
-          <Link href="/admin/comunicados/nuevo">
-            <Button>Crear comunicado</Button>
+          <Link
+            href="/admin/comunicados/nuevo"
+            className={buttonVariants()}
+          >
+            Crear comunicado
           </Link>
         }
       />

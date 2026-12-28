@@ -152,7 +152,7 @@ export function EmpleadorShell({ children }: { children: ReactNode }) {
         </button>
       </aside>
       <div className="min-w-0 flex-1 space-y-5">
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <button
             aria-expanded={open}
             aria-controls="employer-mobile-nav"

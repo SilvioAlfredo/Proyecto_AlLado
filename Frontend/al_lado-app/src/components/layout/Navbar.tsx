@@ -3,7 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Bell } from 'lucide-react';
 import { notificacionesService } from '@/features/notificaciones/services/notificacionesService';
 import { notificacionesKeys } from '@/features/notificaciones/queryKeys';
@@ -17,6 +17,7 @@ export function Navbar() {
     staleTime: 30000,
   });
   const noLeidas = notices.data ?? 0;
+  const contador = noLeidas > 9 ? '9+' : String(noLeidas);
 
   const getDashboardLink = () => {
     if (!user) return '/';
@@ -98,16 +99,22 @@ export function Navbar() {
                       : '/trabajador/notificaciones'
                 }
                 className="relative rounded-full p-2 text-zinc-300 hover:text-[#ffc107]"
-                aria-label={
-                  user.roles.includes('ROLE_ADMIN')
-                    ? 'Reportes de la comunidad'
-                    : 'Notificaciones'
-                }
               >
-                <Bell size={18} />
+                {/* Nombre en texto oculto (no aria-label) que incluye el
+                    contador visible: WCAG 2.5.3, label-content-name-mismatch (#114) */}
+                <Bell size={18} aria-hidden="true" />
+                <span className="sr-only">
+                  {user.roles.includes('ROLE_ADMIN')
+                    ? 'Reportes de la comunidad'
+                    : 'Notificaciones'}
+                  {noLeidas > 0 && `, ${contador} sin leer`}
+                </span>
                 {noLeidas > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ffc107] px-1 text-[10px] font-black text-black">
-                    {noLeidas > 9 ? '9+' : noLeidas}
+                  <span
+                    aria-hidden="true"
+                    className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ffc107] px-1 text-[10px] font-black text-black"
+                  >
+                    {contador}
                   </span>
                 )}
               </Link>
@@ -123,13 +130,17 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <Link href="/login">
-                <Button variant="ghost" size="sm">
-                  Ingresar
-                </Button>
+              <Link
+                href="/login"
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+              >
+                Ingresar
               </Link>
-              <Link href="/register">
-                <Button size="sm">Sumate</Button>
+              <Link
+                href="/register"
+                className={buttonVariants({ size: 'sm' })}
+              >
+                Sumate
               </Link>
             </>
           )}

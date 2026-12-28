@@ -4,7 +4,7 @@ import { Zap, Wrench, PaintRoller, Leaf } from 'lucide-react';
 import { useEmpleador } from '@/features/empleador/hooks/useEmpleador';
 import { panel, QueryStatus } from '@/features/empleador/components/EmployerUI';
 import { PageHeader, StatCard, Empty } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 export default function EmpleadorDashboardPage() {
   const { perfil, solicitudes, propuestas, favoritos } = useEmpleador();
   const items = solicitudes.data ?? [];
@@ -31,8 +31,11 @@ export default function EmpleadorDashboardPage() {
         title={`Hola${perfil.data?.nombre ? `, ${perfil.data.nombre.split(' ')[0]}` : ''} 👋`}
         subtitle="¿Qué necesitás resolver hoy?"
         action={
-          <Link href="/empleador/trabajadores">
-            <Button variant="outline">Buscar trabajadores</Button>
+          <Link
+            href="/empleador/trabajadores"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            Buscar trabajadores
           </Link>
         }
       />
@@ -79,7 +82,7 @@ export default function EmpleadorDashboardPage() {
           />
         ))}
       </div>
-      <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className={panel}>
           <span className="rounded-lg bg-[#ffc107]/10 px-3 py-2 text-xs font-bold text-[#ffc107]">
             UNA NECESIDAD, MUCHAS SOLUCIONES
@@ -88,12 +91,15 @@ export default function EmpleadorDashboardPage() {
           <p className="mb-4 text-sm text-zinc-400">
             Contá qué necesitás y recibí propuestas para tu trabajo.
           </p>
-          <Link href="/empleador/solicitudes/nueva">
-            <Button>+ Publicar una solicitud</Button>
+          <Link
+            href="/empleador/solicitudes/nueva"
+            className={buttonVariants()}
+          >
+            + Publicar una solicitud
           </Link>
         </section>
         <section className={panel}>
-          <h2 className="mb-4 text-xl font-bold">Explorá especialidades</h2>
+          <h2 className="mb-4 text-xl font-bold wrap-anywhere">Explorá especialidades</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               [Zap, 'Electricidad'],
@@ -140,7 +146,7 @@ export default function EmpleadorDashboardPage() {
           </Link>
         </section>
         <section className={panel}>
-          <h2 className="mb-4 text-xl font-bold">Tus trabajos</h2>
+          <h2 className="mb-4 text-xl font-bold wrap-anywhere">Tus trabajos</h2>
           {curso.length === 0 && !propuestas.isPending && (
             <p className="text-sm text-zinc-400">
               Cuando selecciones una propuesta, encontrarás el trabajo acá.

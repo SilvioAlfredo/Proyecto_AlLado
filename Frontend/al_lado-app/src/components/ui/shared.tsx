@@ -12,8 +12,8 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div>
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+      <div className="min-w-0">
         {eyebrow && (
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#ffc107]">{eyebrow}</p>
         )}

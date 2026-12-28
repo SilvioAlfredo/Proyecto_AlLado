@@ -9,7 +9,7 @@ import { LoadError } from '@/features/admin/components/Feedback';
 import { Pagination } from '@/features/admin/components/Pagination';
 import { PageHeader, Empty, Note } from '@/components/ui/shared';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { errorMessage } from '@/lib/errors';
 
 export default function AdminOportunidadesPage() {
@@ -145,15 +145,16 @@ export default function AdminOportunidadesPage() {
                     <p className="text-sm text-zinc-400">
                       {offer.ubicacion} · {offer.rangoSalarial}
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-zinc-400">
                       {offer.autor?.nombre} ·{' '}
                       {offer.etiquetas?.map((tag) => tag.nombre).join(' · ')}
                     </p>
                   </div>
-                  <Link href={`/admin/oportunidades/${offer.id}`}>
-                    <Button variant="outline" size="sm">
-                      Ver detalle
-                    </Button>
+                  <Link
+                    href={`/admin/oportunidades/${offer.id}`}
+                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                  >
+                    Ver detalle
                   </Link>
                 </article>
               ))}

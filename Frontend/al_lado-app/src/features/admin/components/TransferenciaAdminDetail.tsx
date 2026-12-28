@@ -94,7 +94,7 @@ export function TransferenciaAdminDetail({ id }: { id: number }) {
               ['Fecha del registro', formatDate(item.fechaDonacion)],
             ].map(([label, value]) => (
               <div key={label}>
-                <dt className="text-xs text-zinc-500">{label}</dt>
+                <dt className="text-xs text-zinc-400">{label}</dt>
                 <dd className="break-all text-zinc-200">{value || 'No registrado'}</dd>
               </div>
             ))}

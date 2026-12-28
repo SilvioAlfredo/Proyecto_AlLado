@@ -11,7 +11,7 @@ import { Feedback, LoadError } from '@/features/admin/components/Feedback';
 import { Pagination } from '@/features/admin/components/Pagination';
 import { PageHeader, Tabs, Empty, Note } from '@/components/ui/shared';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { errorMessage } from '@/lib/errors';
 import { formatDate } from '@/lib/utils';
 
@@ -70,8 +70,11 @@ export default function ForoAdminPage() {
         title="Foro y valoraciones"
         subtitle="Consultá contenido y eliminá el que corresponde."
         action={
-          <Link href="/admin/reportes">
-            <Button variant="outline">Volver a Reportes</Button>
+          <Link
+            href="/admin/reportes"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            Volver a Reportes
           </Link>
         }
       />

@@ -29,7 +29,7 @@ export function NotificacionesList({
   const haySinLeer = items.some((n) => !n.leida);
 
   if (consulta.isPending) {
-    return <p className="text-sm text-zinc-500">Cargando notificaciones...</p>;
+    return <p className="text-sm text-zinc-400">Cargando notificaciones...</p>;
   }
 
   return (
@@ -75,7 +75,7 @@ export function NotificacionesList({
               </div>
               <p className="mt-1 text-sm text-zinc-300">{n.mensaje}</p>
               <div className="mt-2 flex items-center justify-between">
-                <span className="text-xs text-zinc-500">
+                <span className="text-xs text-zinc-400">
                   {n.fechaCreacion ? formatDate(n.fechaCreacion) : ''}
                 </span>
                 {!n.leida && n.id != null && (

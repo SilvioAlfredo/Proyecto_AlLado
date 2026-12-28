@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import AdminUsuariosPage from './page';
 import { trabajadorService } from '@/features/usuario/services/trabajadorService';
 import { empleadorService } from '@/features/usuario/services/empleadorService';
@@ -31,6 +31,24 @@ describe('AdminUsuariosPage', () => {
     expect(region).toHaveAttribute('tabindex', '0');
     expect(region).toContainElement(screen.getByRole('table'));
     expect(await screen.findByText('tito@demo.com')).toBeInTheDocument();
+  });
+
+  it('"Ver" es un enlace a la ficha, sin un botón anidado (#114)', async () => {
+    vi.mocked(empleadorService.obtenerTodos).mockResolvedValue([
+      { id: 5, nombre: 'Emi', email: 'emi@demo.com' },
+    ] as never);
+    render(<AdminUsuariosPage />);
+
+    const enlaces = await screen.findAllByRole('link', { name: 'Ver' });
+
+    expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual([
+      '/admin/usuarios/3',
+      '/admin/usuarios/5',
+    ]);
+    for (const enlace of enlaces) {
+      expect(within(enlace).queryByRole('button')).not.toBeInTheDocument();
+    }
+    expect(screen.getAllByRole('button', { name: 'Bloquear' })).toHaveLength(2);
   });
 
   it('el buscador tiene nombre accesible', async () => {

@@ -19,7 +19,7 @@ export function CandidatosList({
 }: CandidatosListProps) {
   if (postulaciones.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-zinc-500">
+      <p className="py-8 text-center text-sm text-zinc-400">
         No hay postulantes en este filtro.
       </p>
     );
@@ -33,11 +33,11 @@ export function CandidatosList({
           className="rounded-2xl border border-[#2e2e33] bg-[#1a1a1c] p-5"
         >
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#3a3a3f] font-bold text-white">
                 {(p.autor?.nombre || 'A').slice(0, 2).toUpperCase()}
               </span>
-              <div>
+              <div className="min-w-0 wrap-anywhere">
                 <p className="font-bold text-white">{p.autor?.nombre || 'Postulante'}</p>
                 {/* AL-SEC-006: la lista de postulantes de la propia oferta sí trae el
                     contacto; es parte de la relación laboral */}
@@ -61,7 +61,7 @@ export function CandidatosList({
             </div>
             <div className="rounded-xl bg-[#0b0b0c] border border-[#2e2e33] p-3">
               <p className="text-[11px] tracking-wide text-zinc-400">ESTADO</p>
-              <p className="font-bold text-[#ffc107]">{p.estado}</p>
+              <p className="font-bold text-[#ffc107] wrap-anywhere">{p.estado}</p>
             </div>
           </div>
 

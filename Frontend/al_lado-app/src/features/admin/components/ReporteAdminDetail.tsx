@@ -67,7 +67,7 @@ export function ReporteAdminDetail({ id }: { id: number }) {
       {mutation.isSuccess && (
         <Feedback success message="Estado del reporte actualizado." />
       )}
-      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="space-y-5">
           <div className="space-y-3 rounded-2xl border border-[#2e2e33] bg-[#1a1a1c] p-5">
             <p className="text-xs text-[#ffc107]">{report.estado}</p>

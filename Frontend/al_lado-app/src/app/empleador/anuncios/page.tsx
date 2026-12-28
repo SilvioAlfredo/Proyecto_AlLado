@@ -11,7 +11,7 @@ import {
   Feedback,
   fecha,
 } from '@/features/empleador/components/EmployerUI';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 export default function Page() {
   const { userId } = useEmpleador();
   const query = useQuery({
@@ -33,8 +33,11 @@ export default function Page() {
         title="Mis anuncios"
         subtitle="Gestioná las publicaciones que promocionan tu negocio."
         action={
-          <Link href="/empleador/anuncios/nuevo">
-            <Button>+ Crear anuncio</Button>
+          <Link
+            href="/empleador/anuncios/nuevo"
+            className={buttonVariants()}
+          >
+            + Crear anuncio
           </Link>
         }
       />
@@ -62,7 +65,7 @@ export default function Page() {
               </span>
             </div>
             <p className="text-sm text-zinc-400">{a.contenido}</p>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-400">
               {fecha(a.fechaInicio)} — {fecha(a.fechaFin)}
             </p>
             <div className="flex gap-4">

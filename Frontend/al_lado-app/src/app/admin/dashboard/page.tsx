@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAdminMetrics } from '@/features/admin/hooks/useAdminMetrics';
 import { gestionService } from '@/features/admin/services/gestionService';
 import { PageHeader, StatCard, Note, Empty } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { LoadError } from '@/features/admin/components/Feedback';
 import { formatDate } from '@/lib/utils';
 import { errorMessage } from '@/lib/errors';
@@ -80,8 +80,11 @@ export default function Page() {
         title="La comunidad, en números"
         subtitle="Resumen acumulado de AlLado."
         action={
-          <Link href="/admin/personas">
-            <Button>Explorar personas</Button>
+          <Link
+            href="/admin/personas"
+            className={buttonVariants()}
+          >
+            Explorar personas
           </Link>
         }
       />
@@ -148,7 +151,7 @@ export default function Page() {
                 value={metricText(metrics.usuariosInactivos, '—')}
               />
             </div>
-            <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
               <section className={card}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-xl font-bold">Las 5 etiquetas más usadas</h2>
@@ -196,7 +199,7 @@ export default function Page() {
                 </Note>
               </section>
               <section className={card}>
-                <h2 className="text-xl font-bold">Postulaciones por estado</h2>
+                <h2 className="text-xl font-bold wrap-anywhere">Postulaciones por estado</h2>
                 {Object.entries(metrics.postulacionesPorEstado || {}).map(
                   ([state, count]) => (
                     <div

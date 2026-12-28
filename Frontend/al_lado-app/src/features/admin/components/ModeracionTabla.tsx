@@ -27,7 +27,7 @@ interface ModeracionTablaProps {
 export function ModeracionTabla({ items, onAccion }: ModeracionTablaProps) {
   if (items.length === 0) {
     return (
-      <p className="text-gray-500 text-sm py-4">
+      <p className="text-zinc-400 text-sm py-4">
         No hay publicaciones pendientes de moderación.
       </p>
     );

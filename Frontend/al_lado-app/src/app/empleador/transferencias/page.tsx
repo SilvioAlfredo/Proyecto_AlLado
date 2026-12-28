@@ -164,7 +164,7 @@ export default function TransferenciasPage() {
               </p>
             </article>
           ))}
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Button
               variant="outline"
               disabled={page === 0 || query.isFetching}

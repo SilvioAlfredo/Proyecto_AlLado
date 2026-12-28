@@ -1,0 +1,1173 @@
+{
+  "issue": 114,
+  "generado": "2026-12-28T15:52:07.249Z",
+  "metodo": "axe-core con datos simulados (Testing/Accesibilidad/auditoria/axe-mock-114.cjs)",
+  "axeVersion": "4.14.0",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "viewports": {
+    "escritorio": {
+      "width": 1280,
+      "height": 720
+    },
+    "movil": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "refs": {
+    "antes": "db09289",
+    "despues": "d92dd4a"
+  },
+  "totales": {
+    "nodosEscritorio": {
+      "antes": 51,
+      "despues": 0
+    },
+    "nodosMovil": {
+      "antes": 51,
+      "despues": 0
+    },
+    "rutasConViolaciones": {
+      "antes": 34,
+      "despues": 0
+    },
+    "rutasConScrollHorizontalTexto200": {
+      "antes": [
+        "/admin/comunicados",
+        "/admin/comunicados/nuevo",
+        "/admin/dashboard",
+        "/admin/donaciones",
+        "/admin/empresas",
+        "/admin/foro",
+        "/admin/personas",
+        "/admin/personas/administradores/nuevo",
+        "/admin/publicidad",
+        "/admin/suscripciones",
+        "/empleador/anuncios/nuevo",
+        "/empleador/candidatos",
+        "/empleador/dashboard",
+        "/empleador/favoritos",
+        "/empleador/solicitudes/nueva",
+        "/empleador/trabajadores",
+        "/empleador/transferencias",
+        "/empleador/valoraciones"
+      ],
+      "despues": []
+    },
+    "errores": 0
+  },
+  "filas": [
+    {
+      "ruta": "/admin/comunicados",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1355,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/comunicados/nuevo",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1444,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/dashboard",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1295,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/donaciones",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1377,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/empresas",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1300,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/etiquetas",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/foro",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1317,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/oportunidades",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/personas",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1334,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/personas/administradores/nuevo",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 2,
+        "violaciones": {
+          "color-contrast": 1,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1466,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/publicaciones",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/publicidad",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1322,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/publicidad/nueva",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/reportes",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/suscripciones",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1367,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/usuarios",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/anuncios",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/anuncios/nuevo",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1443,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/candidatos",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1392,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/contratos",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/dashboard",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1403,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/empresa",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/favoritos",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1295,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/notificaciones",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/perfil",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/plan",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/seguridad",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/solicitudes",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/solicitudes/nueva",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1429,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/trabajadores",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1321,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/transferencias",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1442,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/empleador/valoraciones",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1416,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/trabajador/perfil",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/trabajador/notificaciones",
+      "viewport": "escritorio",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      },
+      "anchoTexto200": {
+        "antes": 1280,
+        "despues": 1280
+      }
+    },
+    {
+      "ruta": "/admin/comunicados",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/comunicados/nuevo",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/dashboard",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/donaciones",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/empresas",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/etiquetas",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/foro",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/oportunidades",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/personas",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/personas/administradores/nuevo",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 2,
+        "violaciones": {
+          "color-contrast": 1,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/publicaciones",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/publicidad",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/publicidad/nueva",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/reportes",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/suscripciones",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/admin/usuarios",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/anuncios",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/anuncios/nuevo",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/candidatos",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/contratos",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/dashboard",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/empresa",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/favoritos",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/notificaciones",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/perfil",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/plan",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/seguridad",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/solicitudes",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/solicitudes/nueva",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/trabajadores",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/transferencias",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/empleador/valoraciones",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/trabajador/perfil",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 1,
+        "violaciones": {
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    },
+    {
+      "ruta": "/trabajador/notificaciones",
+      "viewport": "movil",
+      "antes": {
+        "nodos": 3,
+        "violaciones": {
+          "color-contrast": 2,
+          "label-content-name-mismatch": 1
+        }
+      },
+      "despues": {
+        "nodos": 0,
+        "violaciones": {}
+      }
+    }
+  ]
+}

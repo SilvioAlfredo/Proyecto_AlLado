@@ -7,7 +7,7 @@ import { suscripcionesService } from '@/features/usuario/services/aportesService
 import { subscriptionState } from '@/features/admin/lib/aportes';
 import { fecha, panel, QueryStatus } from '@/features/empleador/components/EmployerUI';
 import { PageHeader, Note } from '@/components/ui/shared';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 export default function PlanPage() {
   const { userId } = useAuth();
   const query = useQuery({
@@ -83,8 +83,11 @@ export default function PlanPage() {
             <p className="text-sm text-zinc-400">
               Registrá una transferencia realizada o consultá el estado de tus aportes.
             </p>
-            <Link href="/empleador/transferencias">
-              <Button>Registrar transferencia</Button>
+            <Link
+              href="/empleador/transferencias"
+              className={buttonVariants()}
+            >
+              Registrar transferencia
             </Link>
           </section>
         </>

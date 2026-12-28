@@ -60,7 +60,7 @@ export function BottomNav({ items }: BottomNavProps) {
               href={item.href}
               className={cn(
                 'flex flex-col items-center text-xs py-1 px-2 font-medium transition-colors',
-                isActive ? 'text-[#ffc107] font-bold' : 'text-zinc-500',
+                isActive ? 'text-[#ffc107] font-bold' : 'text-zinc-400',
               )}
             >
               {item.label}

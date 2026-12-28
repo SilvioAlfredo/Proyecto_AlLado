@@ -48,7 +48,7 @@ export default function NuevoComunicadoPage() {
         title="Nuevo comunicado"
         subtitle="Prepará un mensaje para la comunidad."
       />
-      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_280px]">
         <form
           className="space-y-4 rounded-2xl border border-[#2e2e33] bg-[#1a1a1c] p-6"
           onSubmit={(event) => {
