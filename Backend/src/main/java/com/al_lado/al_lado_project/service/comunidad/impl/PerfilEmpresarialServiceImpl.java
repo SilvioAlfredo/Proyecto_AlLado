@@ -33,7 +33,11 @@ public class PerfilEmpresarialServiceImpl implements PerfilEmpresarialService {
     public PerfilEmpresarialDTO obtenerPorEmpleador(Long empleadorId) {
         PerfilEmpresarial perfil = repository.findByEmpleadorId(empleadorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Este empleador no tiene perfil empresarial cargado."));
-        return mapper.toDTO(perfil);
+        // AL-SEC-006: el endpoint es público; el CUIT y los emails del empleador y del
+        // supervisor sólo los ven el empleador titular y ADMIN.
+        return SecurityUtils.canViewPrivateDataOf(empleadorId)
+                ? mapper.toDTO(perfil)
+                : mapper.toDTOPublic(perfil);
     }
 
     @Override

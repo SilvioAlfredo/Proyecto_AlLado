@@ -10,6 +10,12 @@ import com.al_lado.al_lado_project.dto.comunidad.PerfilEmpresarialDTO;
 public interface PerfilEmpresarialService {
 
     /**
+     * Perfil del empleador según la audiencia (AL-SEC-006).
+     *
+     * <p>El empleador titular y ADMIN reciben la ficha completa. El resto (anónimo u otro
+     * usuario) recibe la proyección pública: sin CUIT, sin email del empleador y sin
+     * supervisor.</p>
+     *
      * @param empleadorId ID del empleador dueño del perfil
      * @throws com.al_lado.al_lado_project.exception.ResourceNotFoundException si ese empleador no
      * tiene perfil cargado
