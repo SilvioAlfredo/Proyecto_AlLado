@@ -19,7 +19,9 @@ import org.springframework.util.AntPathMatcher;
 import org.springframework.util.StringUtils;
 import org.springframework.web.method.HandlerMethod;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -43,7 +45,7 @@ import java.util.stream.Collectors;
  *   <li><b>operationId</b>: {@code <controlador><Método>} (p. ej.
  *       {@code oportunidadLaboralObtenerPorId}), sin los sufijos numéricos que
  *       springdoc asigna según el orden de descubrimiento.</li>
- *   <li><b>Orden</b>: rutas y respuestas ordenadas para que el export sea estable.</li>
+ *   <li><b>Orden</b>: rutas, respuestas y tags ordenados para que el export sea estable.</li>
  * </ul>
  */
 final class OpenApiContratoGlobal {
@@ -127,6 +129,15 @@ final class OpenApiContratoGlobal {
         });
         asignarOperationIds(ordenadas);
         openApi.setPaths(ordenadas);
+        ordenarTags(openApi);
+    }
+
+    /** springdoc arma los tags en un orden que no depende del nombre: se ordenan por nombre. */
+    private static void ordenarTags(OpenAPI openApi) {
+        if (openApi.getTags() == null) return;
+        List<io.swagger.v3.oas.models.tags.Tag> tags = new ArrayList<>(openApi.getTags());
+        tags.sort(Comparator.comparing(io.swagger.v3.oas.models.tags.Tag::getName));
+        openApi.setTags(tags);
     }
 
     /**

@@ -13,6 +13,32 @@ servers:
   description: Mismo origen que sirve la API
 security:
 - bearer-jwt: []
+tags:
+- name: Autenticación
+  description: "Inicio y cierre de sesión con JWT, registro, identidad de la sesió\
+    n, verificación de correo y cambio o recuperación de contraseña."
+- name: Empleadores
+  description: "Directorio, alta y perfil de empleadores. Las fichas se proyectan\
+    \ según quién pregunta: el titular y ADMIN ven la ficha completa; el resto, la\
+    \ pública sin email ni teléfono."
+- name: Oportunidades laborales
+  description: "Ofertas de trabajo publicadas por empleadores: búsqueda (pública y\
+    \ con filtros), detalle, contacto del empleador, alta, edición, cierre, baja,\
+    \ candidatos por cercanía y propuestas PRO. Las modificaciones exigen ser el empleador\
+    \ titular o ADMIN."
+- name: Postulaciones
+  description: "Postulaciones de trabajadores a ofertas y su ciclo de estados: PENDIENTE\
+    \ → SELECCIONADA → COMPLETADA; PENDIENTE o SELECCIONADA → RECHAZADA (empleador)\
+    \ o RETIRADA (trabajador). Cada cambio genera una notificación interna para la\
+    \ otra parte."
+- name: Trabajadores
+  description: "Directorio, alta, perfil y estadísticas de trabajadores. Las fichas\
+    \ se proyectan según quién pregunta: el titular y ADMIN ven la ficha completa;\
+    \ el resto, la pública sin datos de contacto."
+- name: Usuarios
+  description: "Vista común de trabajadores y empleadores: perfil por ID, edición\
+    \ con el discriminador `type` y moderación de cuentas por ADMIN. Los administradores\
+    \ no se gestionan aquí."
 paths:
   /administradores:
     get:
@@ -639,9 +665,14 @@ paths:
   /auth/login:
     post:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Iniciar sesión
+      description: "Público. Valida email y contraseña y devuelve un JWT con la identidad\
+        \ mínima (id, email, nombre) y los roles del usuario. Una cuenta deshabilitada\
+        \ no puede ingresar; el email sin verificar no impide el acceso."
       operationId: authLogin
       requestBody:
+        description: "Credenciales: email y contraseña."
         content:
           application/json:
             schema:
@@ -649,13 +680,19 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: "Sesión iniciada: token e identidad"
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/AuthResponseDTO'
         "400":
           $ref: '#/components/responses/BadRequest'
+        "401":
+          description: Credenciales incorrectas o cuenta deshabilitada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -664,19 +701,28 @@ paths:
   /auth/logout:
     post:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Cerrar sesión
+      description: Requiere sesión. Revoca el JWT recibido (guarda su `jti`) sin cerrar
+        las otras sesiones de la cuenta; desde entonces ese token recibe 401. También
+        purga las revocaciones vencidas. Un token sin `jti` no se puede revocar.
       operationId: authLogout
       parameters:
       - name: Authorization
         in: header
+        description: Header completo `Bearer <token>` de la sesión a cerrar
         required: true
         schema:
           type: string
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Sesión cerrada
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Header sin prefijo `Bearer`, token inválido o sin `jti`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
@@ -688,11 +734,14 @@ paths:
   /auth/me:
     get:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Obtener la identidad de la sesión
+      description: "Requiere sesión. Devuelve id, email, nombre y roles del usuario\
+        \ del token; el cliente la usa para rehidratar su sesión."
       operationId: authMe
       responses:
         "200":
-          description: OK
+          description: Identidad del usuario autenticado
           content:
             '*/*':
               schema:
@@ -701,14 +750,25 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "403":
           $ref: '#/components/responses/Forbidden'
+        "404":
+          description: La cuenta del token ya no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /auth/password:
     post:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Cambiar la contraseña
+      description: "Requiere sesión. El `email` del cuerpo debe ser el de la sesió\
+        n. Comprueba la contraseña actual, guarda la nueva cifrada e invalida cualquier\
+        \ recuperación pendiente."
       operationId: authChangePassword
       requestBody:
+        description: "Email de la sesión, contraseña actual y nueva contraseña."
         content:
           application/json:
             schema:
@@ -716,13 +776,21 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Contraseña cambiada (sin cuerpo)
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Datos inválidos o contraseña actual incorrecta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: El email no es el del usuario autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -730,9 +798,14 @@ paths:
   /auth/password/forgot:
     post:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Solicitar la recuperación de contraseña
+      description: "Público. Si la cuenta existe, genera un token de recuperación\
+        \ de un solo uso (invalida el anterior). La respuesta es la misma exista o\
+        \ no la cuenta, para no permitir enumerar emails registrados."
       operationId: authForgotPassword
       requestBody:
+        description: Email de la cuenta.
         content:
           application/json:
             schema:
@@ -740,7 +813,7 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: "Mensaje genérico: `{\"mensaje\": \"...\"}`"
           content:
             '*/*':
               schema:
@@ -757,9 +830,14 @@ paths:
   /auth/password/reset:
     post:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Restablecer la contraseña
+      description: "Público. Fija una nueva contraseña con un token de recuperació\
+        n vigente. El token debe ser de ese propósito, el último emitido, no estar\
+        \ vencido ni haberse usado; se elimina al consumirse."
       operationId: authResetPassword
       requestBody:
+        description: Token de recuperación y nueva contraseña.
         content:
           application/json:
             schema:
@@ -767,9 +845,13 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Contraseña restablecida (sin cuerpo)
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Datos inválidos o token inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -778,9 +860,14 @@ paths:
   /auth/password/verify:
     post:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Verificar la contraseña actual
+      description: Requiere sesión. El `email` del cuerpo debe ser el de la sesión.
+        Comprueba la contraseña actual sin modificarla.
       operationId: authVerifyCurrentPassword
       requestBody:
+        description: Email de la sesión y contraseña actual (se usa el mismo DTO que
+          el cambio de contraseña).
         content:
           application/json:
             schema:
@@ -788,13 +875,21 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: La contraseña actual es correcta (sin cuerpo)
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Datos inválidos o contraseña actual incorrecta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: El email no es el del usuario autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -802,9 +897,17 @@ paths:
   /auth/register:
     post:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Registrar una cuenta
+      description: "Público. Crea un trabajador o un empleador (sin rol se usa TRABAJADOR;\
+        \ no permite crear administradores), guarda la contraseña cifrada y devuelve\
+        \ el JWT de la nueva sesión. La cuenta queda con el email sin verificar y\
+        \ la respuesta incluye el token de verificación de correo (`verificacionEmailToken`),\
+        \ de un solo uso y con vencimiento."
       operationId: authRegister
       requestBody:
+        description: "Datos de registro: nombre, email, contraseña, teléfono y rol\
+          \ (TRABAJADOR o EMPLEADOR)."
         content:
           application/json:
             schema:
@@ -812,26 +915,39 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: "Cuenta creada: token, identidad y token de verificación de\
+            \ correo"
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/AuthResponseDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Datos inválidos o rol distinto de TRABAJADOR / EMPLEADOR
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El email ya se encuentra registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
   /auth/verificacion-email:
     post:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Pedir un nuevo token de verificación de correo
+      description: "Requiere sesión. Emite un token de verificación de correo para\
+        \ la cuenta autenticada e invalida el anterior (solo sirve el último). La\
+        \ respuesta contiene únicamente un `mensaje` de confirmación, no el token."
       operationId: authSolicitarVerificacionEmail
       responses:
         "200":
-          description: OK
+          description: "Token emitido: `{\"mensaje\": \"...\"}`"
           content:
             '*/*':
               schema:
@@ -842,6 +958,12 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         "403":
           $ref: '#/components/responses/Forbidden'
+        "404":
+          description: La cuenta del token ya no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -849,19 +971,30 @@ paths:
   /auth/verify-email:
     get:
       tags:
-      - auth-controller
+      - Autenticación
+      summary: Verificar el email
+      description: "Público. Marca el email como verificado con el token de verificació\
+        n de correo. El token debe ser de ese propósito, el último emitido para la\
+        \ cuenta, no estar vencido ni haberse usado; se consume al verificar. Un token\
+        \ de sesión o de recuperación no sirve."
       operationId: authVerifyEmail
       parameters:
       - name: token
         in: query
+        description: Token de verificación de correo recibido al registrarse o al
+          pedir uno nuevo
         required: true
         schema:
           type: string
       responses:
         "200":
-          description: OK
+          description: Email verificado (sin cuerpo)
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Token inválido o expirado (mensaje único, sin el motivo)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
@@ -1277,11 +1410,14 @@ paths:
   /empleadores:
     get:
       tags:
-      - empleador-controller
+      - Empleadores
+      summary: Listar empleadores
+      description: "Público. Directorio de todos los empleadores, proyectados segú\
+        n quién pregunta. Sin paginación."
       operationId: empleadorObtenerTodos
       responses:
         "200":
-          description: OK
+          description: Empleadores
           content:
             '*/*':
               schema:
@@ -1293,43 +1429,63 @@ paths:
       security: []
     post:
       tags:
-      - empleador-controller
+      - Empleadores
+      summary: Crear un empleador
+      description: "Público (alta de cuenta). Guarda la contraseña cifrada. Si el\
+        \ cuerpo trae `id`, se trata como edición de ese empleador y exige ser su\
+        \ titular o ADMIN."
       operationId: empleadorGuardar
       requestBody:
+        description: "Datos del empleador sin `id`: nombre, email, contraseña y telé\
+          fono."
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/EmpleadorDTO'
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Empleador creado
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/EmpleadorDTO'
         "400":
           $ref: '#/components/responses/BadRequest'
+        "403":
+          description: Se envió `id` sin ser el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El email ya se encuentra registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
   /empleadores/{id}:
     get:
       tags:
-      - empleador-controller
+      - Empleadores
+      summary: Obtener un empleador por ID
+      description: Público. Ficha completa para el titular y ADMIN; pública para el
+        resto.
       operationId: empleadorObtenerPorId
       parameters:
       - name: id
         in: path
+        description: ID del empleador
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Empleador encontrado
           content:
             '*/*':
               schema:
@@ -1337,22 +1493,31 @@ paths:
         "400":
           $ref: '#/components/responses/BadRequest'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Empleador no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
     put:
       tags:
-      - empleador-controller
+      - Empleadores
+      summary: Actualizar un empleador
+      description: "Requiere sesión y ser el titular o ADMIN. Reemplaza nombre, email\
+        \ y teléfono; la contraseña solo cambia si se envía."
       operationId: empleadorActualizar
       parameters:
       - name: id
         in: path
+        description: ID del empleador
         required: true
         schema:
           type: integer
           format: int64
       requestBody:
+        description: Datos del empleador; el `id` lo fija la ruta.
         content:
           application/json:
             schema:
@@ -1360,7 +1525,7 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Empleador actualizado
           content:
             '*/*':
               schema:
@@ -1370,35 +1535,63 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Empleador no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El email ya está registrado por otro usuario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
     delete:
       tags:
-      - empleador-controller
+      - Empleadores
+      summary: Eliminar un empleador
+      description: Exige rol ADMIN. Los elementos asociados al empleador pueden impedir
+        la baja.
       operationId: empleadorEliminar
       parameters:
       - name: id
         in: path
+        description: ID del empleador
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Empleador eliminado
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: El empleador tiene elementos asociados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Empleador no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2010,10 +2203,13 @@ paths:
   /oportunidades:
     get:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
       summary: Listar oportunidades públicas
-      description: "Devuelve una página de oportunidades activas aplicando filtro\
-        \ de texto libre, paginación y metadatos (totalPages, totalElements)."
+      description: "Público. Devuelve una página de oportunidades activas aplicando\
+        \ filtro de texto libre (título, contenido, ubicación o nombre de etiqueta),\
+        \ con metadatos de paginación (totalPages, totalElements). El empleador titular\
+        \ y ADMIN reciben la ficha completa de sus ofertas; el resto, la proyecció\
+        n pública (sin detalle de postulantes ni contacto)."
       operationId: oportunidadLaboralListarOportunidades
       parameters:
       - name: filtro
@@ -2045,7 +2241,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: '#/components/schemas/PaginaDTO'
+                $ref: '#/components/schemas/PaginaDTOOportunidadLaboralDTO'
         "400":
           $ref: '#/components/responses/BadRequest'
         "500":
@@ -2053,11 +2249,16 @@ paths:
       security: []
     post:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
       summary: Crear una oferta de oportunidad
-      description: Exige rol EMPLEADOR o ADMIN.
+      description: Exige rol EMPLEADOR o ADMIN; `autor.id` debe ser el propio empleador
+        salvo para ADMIN. La oferta queda activa. El plan básico tiene un cupo mensual
+        de ofertas y destacarla requiere suscripción PRO vigente. Las etiquetas se
+        resuelven por ID o se crean por nombre.
       operationId: oportunidadLaboralCrearOferta
       requestBody:
+        description: "Oferta sin `id`, con `autor.id` del empleador, título, contenido,\
+          \ modalidad, ubicación y etiquetas."
         content:
           application/json:
             schema:
@@ -2071,7 +2272,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/OportunidadLaboralDTO'
         "400":
-          description: Datos de entrada inválidos
+          description: "Datos inválidos, sin autor, cupo mensual alcanzado, destacada\
+            \ sin PRO vigente o etiqueta sin nombre"
           content:
             application/json:
               schema:
@@ -2079,7 +2281,13 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Rol insuficiente
+          description: Rol insuficiente o `autor.id` de otro empleador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Empleador o etiqueta (por ID) inexistente
           content:
             application/json:
               schema:
@@ -2091,10 +2299,12 @@ paths:
   /oportunidades/filtrar:
     post:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
       summary: Listar oportunidades con filtros avanzados y paginación
-      description: "Filtros: texto libre, modalidad, etiquetas, ubicación, sector,\
-        \ destacadas. Devuelve página con metadatos."
+      description: "Exige rol TRABAJADOR o ADMIN. Devuelve una página de oportunidades\
+        \ activas que cumplen todos los filtros indicados: texto libre, modalidad,\
+        \ etiquetas (basta una coincidencia), ubicación y sector exactos y solo destacadas.\
+        \ Cada oferta se proyecta según quién pregunta (ficha completa para ADMIN)."
       operationId: oportunidadLaboralListarConFiltros
       parameters:
       - name: page
@@ -2114,6 +2324,7 @@ paths:
           format: int32
           default: 10
       requestBody:
+        description: Filtros; todos los campos son opcionales.
         content:
           application/json:
             schema:
@@ -2125,7 +2336,7 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: '#/components/schemas/PaginaDTO'
+                $ref: '#/components/schemas/PaginaDTOOportunidadLaboralDTO'
         "400":
           description: Filtros inválidos
           content:
@@ -2135,7 +2346,11 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de TRABAJADOR o ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2143,18 +2358,24 @@ paths:
   /oportunidades/propuestas-pro:
     get:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
+      summary: Propuestas PRO para un trabajador
+      description: "Exige rol TRABAJADOR y que `trabajadorId` sea el propio (ADMIN\
+        \ no tiene acceso), con suscripción PRO vigente. Devuelve las ofertas activas\
+        \ con al menos una etiqueta entre las especialidades del trabajador, destacadas\
+        \ primero; sin especialidades devuelve una lista vacía."
       operationId: oportunidadLaboralPropuestasPro
       parameters:
       - name: trabajadorId
         in: query
+        description: ID del trabajador titular de la sesión
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Ofertas compatibles (puede ser vacía)
           content:
             '*/*':
               schema:
@@ -2162,21 +2383,40 @@ paths:
                 items:
                   $ref: '#/components/schemas/OportunidadLaboralDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: El trabajador no tiene suscripción PRO vigente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de TRABAJADOR o `trabajadorId` de otro usuario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Trabajador no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /oportunidades/publicas/filtrar:
     post:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
+      summary: Buscar oportunidades públicas con filtros
+      description: "Público (lo usa la home sin sesión). Mismos filtros que `POST\
+        \ /oportunidades/filtrar`, solo ofertas activas y siempre con la proyecció\
+        n pública, sin detalle de postulantes ni datos de contacto."
       operationId: oportunidadLaboralListarPublicas
       parameters:
       - name: page
         in: query
+        description: Número de página (desde cero)
         required: false
         schema:
           type: integer
@@ -2184,12 +2424,14 @@ paths:
           default: 0
       - name: size
         in: query
+        description: Tamaño de página
         required: false
         schema:
           type: integer
           format: int32
           default: 10
       requestBody:
+        description: Filtros; todos los campos son opcionales.
         content:
           application/json:
             schema:
@@ -2197,7 +2439,7 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Página de oportunidades públicas
           content:
             '*/*':
               schema:
@@ -2212,12 +2454,17 @@ paths:
   /oportunidades/{id}:
     get:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
       summary: Obtener una oportunidad por ID
+      description: "Público. Devuelve la oferta esté activa o cerrada. El empleador\
+        \ titular y ADMIN reciben la ficha completa con el detalle de postulantes;\
+        \ el resto, la proyección pública (solo el conteo de postulaciones y el autor\
+        \ sin datos de contacto)."
       operationId: oportunidadLaboralObtenerOportunidad
       parameters:
       - name: id
         in: path
+        description: ID de la oportunidad
         required: true
         schema:
           type: integer
@@ -2242,18 +2489,23 @@ paths:
       security: []
     put:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
       summary: Actualizar una oferta
-      description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN.
+      description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN. Reemplaza los
+        campos editables con los del cuerpo; `activa` se toma del cuerpo (omitirlo
+        la cierra) y reactivarla vuelve a comprobar el cupo mensual. Solo ADMIN puede
+        cambiar el empleador.
       operationId: oportunidadLaboralActualizarOferta
       parameters:
       - name: id
         in: path
+        description: ID de la oferta a editar
         required: true
         schema:
           type: integer
           format: int64
       requestBody:
+        description: Oferta completa con `autor.id`; el `id` lo fija la ruta.
         content:
           application/json:
             schema:
@@ -2267,7 +2519,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/OportunidadLaboralDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos, transferencia a otro empleador, cupo alcanzado\
+            \ al reactivar o destacada sin PRO vigente"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
@@ -2277,7 +2534,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         "404":
-          description: Oferta no encontrada
+          description: "Oferta, empleador o etiqueta (por ID) no encontrados"
           content:
             application/json:
               schema:
@@ -2288,13 +2545,15 @@ paths:
           $ref: '#/components/responses/InternalServerError'
     delete:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
       summary: Eliminar una oferta
-      description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN.
+      description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN. Las postulaciones
+        asociadas pueden impedir la baja.
       operationId: oportunidadLaboralEliminarOferta
       parameters:
       - name: id
         in: path
+        description: ID de la oferta
         required: true
         schema:
           type: integer
@@ -2303,7 +2562,11 @@ paths:
         "204":
           description: Oferta eliminada
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: La oferta tiene postulaciones asociadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
@@ -2325,14 +2588,16 @@ paths:
   /oportunidades/{id}/cerrar:
     patch:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
       summary: Cerrar (desactivar) una oferta
-      description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN. Reemplaza el
+      description: Exige rol EMPLEADOR o ADMIN y ser titular o ADMIN. Marca la oferta
+        como inactiva sin eliminarla ni modificar sus postulaciones. Reemplaza el
         flujo GET + PUT del frontend.
       operationId: oportunidadLaboralCerrarOferta
       parameters:
       - name: id
         in: path
+        description: ID de la oferta
         required: true
         schema:
           type: integer
@@ -2367,12 +2632,16 @@ paths:
   /oportunidades/{id}/contacto:
     get:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
       summary: Obtener contacto del empleador de una oportunidad
+      description: "Requiere sesión. Devuelve nombre, email y teléfono del empleador\
+        \ de la oferta, datos que no figuran en el detalle público. Solo pueden verlo\
+        \ el empleador titular, ADMIN o un trabajador que se postuló a la oferta."
       operationId: oportunidadLaboralObtenerContacto
       parameters:
       - name: id
         in: path
+        description: ID de la oportunidad
         required: true
         schema:
           type: integer
@@ -2389,7 +2658,7 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Sin permisos para ver el contacto
+          description: "Sin relación con la oferta (no es titular, ADMIN ni postulante)"
           content:
             application/json:
               schema:
@@ -2405,20 +2674,26 @@ paths:
   /oportunidades/{id}/matching:
     get:
       tags:
-      - oportunidad-laboral-controller
+      - Oportunidades laborales
       summary: Candidatos que matchan con la oportunidad (distancia)
-      description: Exige rol EMPLEADOR o ADMIN.
+      description: "Exige rol EMPLEADOR o ADMIN y ser el titular de la oferta o ADMIN.\
+        \ Devuelve trabajadores habilitados con al menos una especialidad en comú\
+        n con las etiquetas de la oferta, dentro del radio indicado (salvo oferta\
+        \ REMOTO) y con disponibilidad compatible si la oferta exige día y horario;\
+        \ ordenados por puntuación, distancia y nombre. Una oferta cerrada devuelve\
+        \ una lista vacía."
       operationId: oportunidadLaboralCandidatosMatching
       parameters:
       - name: id
         in: path
+        description: ID de la oportunidad
         required: true
         schema:
           type: integer
           format: int64
       - name: radioKm
         in: query
-        description: Radio de búsqueda en kilómetros
+        description: "Radio de búsqueda en kilómetros (mayor que 0, máximo 200)"
         required: false
         schema:
           type: number
@@ -2426,7 +2701,7 @@ paths:
           default: 10.0
       responses:
         "200":
-          description: Lista de candidatos
+          description: Lista de candidatos (puede ser vacía)
           content:
             '*/*':
               schema:
@@ -2434,17 +2709,26 @@ paths:
                 items:
                   $ref: '#/components/schemas/CandidatoMatchingDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Radio fuera de rango (debe ser mayor que 0 y hasta 200 km)
+            u oferta no remota sin coordenadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          description: Rol insuficiente
+          description: Rol insuficiente o no es el titular de la oferta ni ADMIN
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Oportunidad no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /perfiles-empresariales/empleador/{empleadorId}:
@@ -2640,11 +2924,15 @@ paths:
   /postulaciones:
     get:
       tags:
-      - postulacion-controller
+      - Postulaciones
+      summary: Listar postulaciones visibles para la sesión
+      description: "Requiere sesión. ADMIN ve todas las del sistema; un empleador,\
+        \ las recibidas en sus ofertas; un trabajador, las propias. Sin paginació\
+        n."
       operationId: postulacionListarPostulaciones
       responses:
         "200":
-          description: OK
+          description: Postulaciones dentro del alcance del usuario
           content:
             '*/*':
               schema:
@@ -2659,46 +2947,76 @@ paths:
           $ref: '#/components/responses/InternalServerError'
     post:
       tags:
-      - postulacion-controller
+      - Postulaciones
+      summary: Postularse a una oferta
+      description: Exige rol TRABAJADOR y que `autor.id` sea el propio trabajador.
+        Crea la postulación en estado PENDIENTE (ignora el `estado` recibido) y notifica
+        al empleador. La oferta debe estar activa y el trabajador no debe haberse
+        postulado antes.
       operationId: postulacionCrearPostulacion
       requestBody:
+        description: "`autor.id` del trabajador, `oportunidadLaboral.id` y, opcionalmente,\
+          \ título, contenido y remuneración pretendida (mayor a cero)."
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/PostulacionDTO'
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Postulación creada en estado PENDIENTE
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PostulacionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos (p. ej. remuneración no positiva), sin autor\
+            \ u oferta, u oferta cerrada"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de TRABAJADOR o `autor.id` de otro usuario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Trabajador u oportunidad no encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El trabajador ya se postuló a esa oferta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /postulaciones/{id}:
     get:
       tags:
-      - postulacion-controller
+      - Postulaciones
+      summary: Obtener una postulación por ID
+      description: "Requiere sesión. Solo pueden verla el trabajador autor, el empleador\
+        \ dueño de la oferta o ADMIN."
       operationId: postulacionObtenerPostulacion
       parameters:
       - name: id
         in: path
+        description: ID de la postulación
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Postulación encontrada
           content:
             '*/*':
               schema:
@@ -2708,38 +3026,62 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: "No es el autor, el empleador de la oferta ni ADMIN"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Postulación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /postulaciones/{id}/completar:
     patch:
       tags:
-      - postulacion-controller
+      - Postulaciones
+      summary: Completar una postulación
+      description: Exige rol EMPLEADOR o ADMIN y ser el empleador dueño de la oferta
+        o ADMIN. Pasa una postulación SELECCIONADA a COMPLETADA y notifica al trabajador.
       operationId: postulacionCompletarPostulacion
       parameters:
       - name: id
         in: path
+        description: ID de la postulación
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Postulación completada
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PostulacionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: La postulación no está SELECCIONADA o no tiene una oferta válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol insuficiente o no es el dueño de la oferta ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Postulación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2747,30 +3089,48 @@ paths:
   /postulaciones/{id}/rechazar:
     patch:
       tags:
-      - postulacion-controller
+      - Postulaciones
+      summary: Rechazar una postulación
+      description: Exige rol EMPLEADOR o ADMIN y ser el empleador dueño de la oferta
+        o ADMIN. Pasa una postulación PENDIENTE o SELECCIONADA a RECHAZADA y notifica
+        al trabajador.
       operationId: postulacionRechazarPostulacion
       parameters:
       - name: id
         in: path
+        description: ID de la postulación
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Postulación rechazada
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PostulacionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: La postulación ya está en un estado final o no tiene una oferta
+            válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol insuficiente o no es el dueño de la oferta ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Postulación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2778,30 +3138,46 @@ paths:
   /postulaciones/{id}/retirar:
     patch:
       tags:
-      - postulacion-controller
+      - Postulaciones
+      summary: Retirar una postulación
+      description: Exige rol TRABAJADOR y ser el autor de la postulación. Pasa una
+        postulación PENDIENTE o SELECCIONADA a RETIRADA y notifica al empleador.
       operationId: postulacionRetirarPostulacion
       parameters:
       - name: id
         in: path
+        description: ID de la postulación
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Postulación retirada
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PostulacionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: La postulación ya está en un estado final
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de TRABAJADOR o no es el autor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Postulación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2809,30 +3185,46 @@ paths:
   /postulaciones/{id}/seleccionar:
     patch:
       tags:
-      - postulacion-controller
+      - Postulaciones
+      summary: Seleccionar una postulación
+      description: Exige rol EMPLEADOR o ADMIN y ser el empleador dueño de la oferta
+        o ADMIN. Pasa una postulación PENDIENTE a SELECCIONADA y notifica al trabajador.
       operationId: postulacionSeleccionarPostulacion
       parameters:
       - name: id
         in: path
+        description: ID de la postulación
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Postulación seleccionada
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PostulacionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: La postulación no está PENDIENTE o no tiene una oferta válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol insuficiente o no es el dueño de la oferta ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Postulación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -3467,11 +3859,14 @@ paths:
   /trabajadores:
     get:
       tags:
-      - trabajador-controller
+      - Trabajadores
+      summary: Listar trabajadores
+      description: "Público. Directorio de todos los trabajadores, proyectados segú\
+        n quién pregunta. Sin paginación."
       operationId: trabajadorObtenerTodos
       responses:
         "200":
-          description: OK
+          description: Trabajadores
           content:
             '*/*':
               schema:
@@ -3483,47 +3878,78 @@ paths:
       security: []
     post:
       tags:
-      - trabajador-controller
+      - Trabajadores
+      summary: Crear un trabajador
+      description: "Público (alta de cuenta). Guarda la contraseña cifrada y resuelve\
+        \ las especialidades por ID o las crea por nombre. Si el cuerpo trae `id`,\
+        \ se trata como edición de ese trabajador y exige ser su titular o ADMIN."
       operationId: trabajadorGuardar
       requestBody:
+        description: "Datos del trabajador sin `id`: nombre, email, contraseña y perfil."
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/TrabajadorDTO'
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Trabajador creado
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/TrabajadorDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Datos inválidos o especialidad sin nombre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "403":
+          description: Se envió `id` sin ser el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Especialidad (por ID) inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El email ya se encuentra registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
   /trabajadores/filtrar:
     get:
       tags:
-      - trabajador-controller
+      - Trabajadores
+      summary: Filtrar trabajadores por especialidad y sector
+      description: "Público. Devuelve los trabajadores que tienen la especialidad\
+        \ (etiqueta) y/o el sector indicados y al menos un horario de disponibilidad\
+        \ cargado. Sin filtros, devuelve todos los que tienen horarios."
       operationId: trabajadorFiltrar
       parameters:
       - name: etiqueta
         in: query
+        description: Nombre de la especialidad (etiqueta)
         required: false
         schema:
           type: string
       - name: sector
         in: query
+        description: Sector barrial
         required: false
         schema:
           type: string
       responses:
         "200":
-          description: OK
+          description: Trabajadores que cumplen los filtros (puede ser vacía)
           content:
             '*/*':
               schema:
@@ -3538,17 +3964,22 @@ paths:
   /trabajadores/por-email/estadisticas:
     get:
       tags:
-      - trabajador-controller
+      - Trabajadores
+      summary: Estadísticas de un trabajador por email
+      description: "Requiere sesión y ser el titular o ADMIN. Mismas estadísticas\
+        \ que `GET /trabajadores/{id}/estadisticas`. Un email inexistente responde\
+        \ igual que uno ajeno (403), para no permitir enumerar cuentas."
       operationId: trabajadorObtenerEstadisticasPorEmail
       parameters:
       - name: email
         in: query
+        description: Email del trabajador
         required: true
         schema:
           type: string
       responses:
         "200":
-          description: OK
+          description: Estadísticas del trabajador
           content:
             '*/*':
               schema:
@@ -3558,24 +3989,32 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: "No es el titular ni ADMIN, o el email no existe"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /trabajadores/{id}:
     get:
       tags:
-      - trabajador-controller
+      - Trabajadores
+      summary: Obtener un trabajador por ID
+      description: Público. Ficha completa para el titular y ADMIN; pública para el
+        resto.
       operationId: trabajadorObtenerPorId
       parameters:
       - name: id
         in: path
+        description: ID del trabajador
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Trabajador encontrado
           content:
             '*/*':
               schema:
@@ -3583,22 +4022,33 @@ paths:
         "400":
           $ref: '#/components/responses/BadRequest'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Trabajador no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
     put:
       tags:
-      - trabajador-controller
+      - Trabajadores
+      summary: Actualizar un trabajador
+      description: "Requiere sesión y ser el titular o ADMIN. Reemplaza nombre, email,\
+        \ teléfono y perfil (foto, biografía, certificados, sector, coordenadas);\
+        \ las especialidades se reemplazan por las enviadas (omitirlas las deja vací\
+        as). La contraseña solo cambia si se envía."
       operationId: trabajadorActualizar
       parameters:
       - name: id
         in: path
+        description: ID del trabajador
         required: true
         schema:
           type: integer
           format: int64
       requestBody:
+        description: Datos del trabajador; el `id` lo fija la ruta.
         content:
           application/json:
             schema:
@@ -3606,45 +4056,77 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Trabajador actualizado
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/TrabajadorDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Datos inválidos o especialidad sin nombre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Trabajador o especialidad (por ID) no encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El email ya está registrado por otro usuario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
     delete:
       tags:
-      - trabajador-controller
+      - Trabajadores
+      summary: Eliminar un trabajador
+      description: Exige rol ADMIN. Los elementos asociados al trabajador pueden impedir
+        la baja.
       operationId: trabajadorEliminar
       parameters:
       - name: id
         in: path
+        description: ID del trabajador
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Trabajador eliminado
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: El trabajador tiene elementos asociados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Trabajador no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -3652,18 +4134,25 @@ paths:
   /trabajadores/{id}/estadisticas:
     get:
       tags:
-      - trabajador-controller
+      - Trabajadores
+      summary: Estadísticas de un trabajador
+      description: "Requiere sesión y ser el titular o ADMIN. Devuelve conteos de\
+        \ postulaciones (enviadas, seleccionadas, completadas), valoraciones y su\
+        \ promedio, nivel de recomendación y estado de la suscripción. Los ingresos\
+        \ estimados (importes declarados en postulaciones completadas) solo se informan\
+        \ con suscripción PRO vigente."
       operationId: trabajadorObtenerEstadisticas
       parameters:
       - name: id
         in: path
+        description: ID del trabajador
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Estadísticas del trabajador
           content:
             '*/*':
               schema:
@@ -3673,19 +4162,30 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Trabajador no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /usuarios:
     get:
       tags:
-      - usuario-controller
+      - Usuarios
+      summary: Listar usuarios
+      description: "Exige rol ADMIN. Devuelve todos los trabajadores y empleadores\
+        \ (sin administradores), cada uno con su discriminador `type`."
       operationId: usuarioListarUsuarios
       responses:
         "200":
-          description: OK
+          description: Trabajadores y empleadores
           content:
             '*/*':
               schema:
@@ -3710,24 +4210,33 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /usuarios/{id}:
     get:
       tags:
-      - usuario-controller
+      - Usuarios
+      summary: Obtener el perfil de un usuario
+      description: "Requiere sesión. Busca el ID entre trabajadores y luego entre\
+        \ empleadores. El titular y ADMIN reciben la ficha completa; el resto, la\
+        \ proyección pública sin datos de contacto. La respuesta no incluye `type`."
       operationId: usuarioObtenerPerfil
       parameters:
       - name: id
         in: path
+        description: ID del usuario
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Perfil del trabajador o empleador
           content:
             '*/*':
               schema:
@@ -3741,21 +4250,34 @@ paths:
         "403":
           $ref: '#/components/responses/Forbidden'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: No existe un trabajador ni un empleador con ese ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
     put:
       tags:
-      - usuario-controller
+      - Usuarios
+      summary: Actualizar el perfil de un usuario
+      description: "Requiere sesión y ser el titular o ADMIN. El cuerpo exige `type`\
+        \ (`trabajador` o `empleador`), que debe coincidir con el tipo guardado: este\
+        \ endpoint no cambia el rol. Delega en la edición de trabajador o empleador:\
+        \ la contraseña solo cambia si se envía (se guarda cifrada) y el email no\
+        \ puede pertenecer a otro usuario."
       operationId: usuarioActualizarPerfil
       parameters:
       - name: id
         in: path
+        description: ID del usuario a editar
         required: true
         schema:
           type: integer
           format: int64
       requestBody:
+        description: Perfil completo con el discriminador `type`; el `id` lo fija
+          la ruta.
         content:
           application/json:
             schema:
@@ -3778,7 +4300,7 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Perfil actualizado
           content:
             '*/*':
               schema:
@@ -3786,39 +4308,66 @@ paths:
                 - $ref: '#/components/schemas/EmpleadorDTO'
                 - $ref: '#/components/schemas/TrabajadorDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos, `type` ausente o distinto del tipo guardado"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el titular ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El email ya está registrado por otro usuario
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
     delete:
       tags:
-      - usuario-controller
+      - Usuarios
+      summary: Eliminar un usuario
+      description: Exige rol ADMIN. Elimina el trabajador o empleador con ese ID.
       operationId: usuarioEliminar
       parameters:
       - name: id
         in: path
+        description: ID del usuario
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Usuario eliminado
         "400":
           $ref: '#/components/responses/BadRequest'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: No existe un trabajador ni un empleador con ese ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -3826,18 +4375,22 @@ paths:
   /usuarios/{id}/deshabilitar:
     put:
       tags:
-      - usuario-controller
+      - Usuarios
+      summary: Deshabilitar una cuenta
+      description: "Exige rol ADMIN. Suspende la cuenta sin borrarla: deja de poder\
+        \ iniciar sesión. Solo trabajadores y empleadores."
       operationId: usuarioDeshabilitar
       parameters:
       - name: id
         in: path
+        description: ID del usuario
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Cuenta deshabilitada
           content:
             '*/*':
               schema:
@@ -3845,13 +4398,25 @@ paths:
                 - $ref: '#/components/schemas/EmpleadorDTO'
                 - $ref: '#/components/schemas/TrabajadorDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: El ID es de un tipo de cuenta no soportado (p. ej. administrador)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -3859,18 +4424,22 @@ paths:
   /usuarios/{id}/habilitar:
     put:
       tags:
-      - usuario-controller
+      - Usuarios
+      summary: Habilitar una cuenta
+      description: Exige rol ADMIN. Rehabilita una cuenta suspendida. Solo trabajadores
+        y empleadores.
       operationId: usuarioHabilitar
       parameters:
       - name: id
         in: path
+        description: ID del usuario
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Cuenta habilitada
           content:
             '*/*':
               schema:
@@ -3878,13 +4447,25 @@ paths:
                 - $ref: '#/components/schemas/EmpleadorDTO'
                 - $ref: '#/components/schemas/TrabajadorDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: El ID es de un tipo de cuenta no soportado (p. ej. administrador)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -4592,22 +5173,6 @@ components:
           type: string
         ubicacion:
           type: string
-    PaginaDTO:
-      type: object
-      properties:
-        content:
-          type: array
-          items:
-            type: object
-        page:
-          type: integer
-          format: int32
-        totalElements:
-          type: integer
-          format: int64
-        totalPages:
-          type: integer
-          format: int32
     PaginaDTOComunicadoDTO:
       type: object
       properties:

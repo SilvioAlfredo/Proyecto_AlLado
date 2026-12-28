@@ -170,7 +170,13 @@ Sin PRO → `400` con mensaje que indica el plan requerido.
 `rol`: `TRABAJADOR|EMPLEADOR` · `nivel`: `BASICO|PRO` · `modalidad`: `PRESENCIAL|REMOTO|HIBRIDO` · `diaSemana`: `LUNES..DOMINGO` · postulación: `PENDIENTE|SELECCIONADA|RECHAZADA|COMPLETADA|RETIRADA` · reporte: `PENDIENTE|EN_REVISION|RESUELTO|DESCARTADO` · donación: `PENDIENTE|VERIFICADO|RECHAZADO`. Las fechas generadas por servidor (`fechaCreacion`, `fechaEmision`, `fechaDonacion`, `fechaGuardado`) son `READ_ONLY`: si se envían, se ignoran.
 
 ### Swagger / OpenAPI
-- `/swagger-ui.html`, `/v3/api-docs` (detalle `@Operation` por controller: pendiente, #66).
+- `/swagger-ui.html`, `/v3/api-docs`. Controladores del flujo principal documentados con
+  `@Tag`/`@Operation`: `Auth`, `OportunidadLaboral`, `Postulacion`, `Usuario`, `Trabajador` y
+  `Empleador`. `OpenApiFlujoPrincipalTest` verifica que cada operación de esos controladores tenga
+  resumen, descripción y un tag propio con descripción; que cada parámetro y cuerpo de petición tenga
+  descripción, y que las respuestas 2xx y los errores propios de la operación no usen la frase HTTP
+  por defecto (`OK`, `Not Found`...). Que el texto sea correcto (p. ej. quién puede llamar) se
+  revisa a mano. Resto de los controladores: pendiente (#66).
 - **Contrato versionado:** [`docs/openapi.yaml`](docs/openapi.yaml), exportado de springdoc.
   Seguridad (`security: []` = público, según `SecurityConfig`) y errores comunes
   (`components.responses` con `ErrorResponse`) se agregan en `config/OpenApiContratoGlobal`.

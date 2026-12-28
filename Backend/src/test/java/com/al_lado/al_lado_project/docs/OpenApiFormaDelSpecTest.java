@@ -95,6 +95,15 @@ class OpenApiFormaDelSpecTest {
                 spec.at("/paths/~1oportunidades~1{id}/get/responses/404/description").asText());
     }
 
+    /** El orden de los tags de springdoc no es estable entre máquinas: se exportan por nombre. */
+    @Test
+    void tagsOrdenadosPorNombre() {
+        List<String> nombres = new ArrayList<>();
+        spec.path("tags").forEach(t -> nombres.add(t.path("name").asText()));
+        assertFalse(nombres.isEmpty(), "el spec declara tags");
+        assertEquals(nombres.stream().sorted().toList(), nombres);
+    }
+
     /** Verificador A: el discriminador de PUT /usuarios/{id} declara su mapping. */
     @Test
     void putUsuarioExigeTypeConMapping() {
