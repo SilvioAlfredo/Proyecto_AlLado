@@ -170,18 +170,27 @@ Sin PRO → `400` con mensaje que indica el plan requerido.
 `rol`: `TRABAJADOR|EMPLEADOR` · `nivel`: `BASICO|PRO` · `modalidad`: `PRESENCIAL|REMOTO|HIBRIDO` · `diaSemana`: `LUNES..DOMINGO` · postulación: `PENDIENTE|SELECCIONADA|RECHAZADA|COMPLETADA|RETIRADA` · reporte: `PENDIENTE|EN_REVISION|RESUELTO|DESCARTADO` · donación: `PENDIENTE|VERIFICADO|RECHAZADO`. Las fechas generadas por servidor (`fechaCreacion`, `fechaEmision`, `fechaDonacion`, `fechaGuardado`) son `READ_ONLY`: si se envían, se ignoran.
 
 ### Swagger / OpenAPI
-- `/swagger-ui.html`, `/v3/api-docs`. Controladores documentados con `@Tag`/`@Operation`:
+- `/swagger-ui.html`, `/v3/api-docs`. Todos los controladores están documentados con
+  `@Tag`/`@Operation` (#66), agrupados en tres conjuntos:
   - flujo principal (`OpenApiFlujoPrincipalTest`): `Auth`, `OportunidadLaboral`, `Postulacion`,
     `Usuario`, `Trabajador` y `Empleador`;
   - perfil, planes y administración (`OpenApiPerfilAdminTest`): `Suscripcion`, `Etiqueta`,
     `Contrato`, `HorarioDisponibilidad`, `PortafolioItem`, `PreferenciaNotificacion`,
-    `Administrador`, `AdminGestion` y `AdminRest`.
+    `Administrador`, `AdminGestion` y `AdminRest`;
+  - comunidad (`OpenApiComunidadTest`): `Comunicado`, `Donacion`, `Favorito`, `Notificacion`,
+    `PerfilEmpresarial`, `PublicacionForo`, `Publicidad`, `Reporte` y `Valoracion`.
 
-  Ambos tests aplican el criterio de `OpenApiControladoresDocumentados`: cada operación de esos
+  Los tres tests aplican el criterio de `OpenApiControladoresDocumentados`: cada operación de esos
   controladores tiene resumen, descripción y un tag propio con descripción; cada parámetro y cuerpo
   de petición tiene descripción, y las respuestas 2xx y los errores propios de la operación no usan
   la frase HTTP por defecto (`OK`, `Not Found`...). Que el texto sea correcto (p. ej. quién puede
-  llamar) se revisa a mano. Pendientes (#66): los controladores de `controller/comunidad`.
+  llamar) se revisa a mano.
+
+  `OpenApiTodosLosControladoresTest` impide agregar un controlador sin documentar: todo
+  `@RestController` registrado (salvo los de springdoc) debe figurar en exactamente uno de esos
+  conjuntos, que descubre solo (cualquier subclase de `OpenApiControladoresDocumentados` en el
+  paquete `docs`). Un controlador nuevo se agrega a la lista de un conjunto (o a una subclase
+  nueva) y desde ahí debe cumplir el criterio.
 - **Contrato versionado:** [`docs/openapi.yaml`](docs/openapi.yaml), exportado de springdoc.
   Seguridad (`security: []` = público, según `SecurityConfig`) y errores comunes
   (`components.responses` con `ErrorResponse`) se agregan en `config/OpenApiContratoGlobal`.

@@ -21,10 +21,23 @@ tags:
 - name: Autenticación
   description: "Inicio y cierre de sesión con JWT, registro, identidad de la sesió\
     n, verificación de correo y cambio o recuperación de contraseña."
+- name: Comunicados
+  description: "Avisos que la administración publica para la comunidad. Lectura pú\
+    blica (regla de `SecurityConfig` sobre `GET /comunicados/**`); alta y baja solo\
+    \ ADMIN. Sin sesión, o para quien no es el emisor ni ADMIN, el emisor se devuelve\
+    \ sin email (AL-SEC-006). Los listados devuelven solo el contenido de la página\
+    \ pedida, sin total."
 - name: Contratos
   description: "Historial de contratos (HU-08), de solo lectura. No hay una entidad\
     \ contrato propia: cada registro es una postulación y su ID es el de la postulació\
     n."
+- name: Donaciones
+  description: "Aportes declarados por los usuarios (donaciones o pago de la suscripció\
+    n PRO por transferencia). No mueven dinero ni consultan bancos: el aporte nace\
+    \ PENDIENTE y un ADMIN lo verifica contra el registro bancario. Todo el recurso\
+    \ exige sesión; cada usuario ve y registra solo sus aportes, salvo ADMIN. Los\
+    \ listados responden un `PaginaDTO` con `content`, `page` (desde 0), `totalPages`\
+    \ y `totalElements`."
 - name: Empleadores
   description: "Directorio, alta y perfil de empleadores. Las fichas se proyectan\
     \ según quién pregunta: el titular y ADMIN ven la ficha completa; el resto, la\
@@ -33,9 +46,25 @@ tags:
   description: Catálogo de etiquetas (rubros u oficios) que se asignan a ofertas y
     trabajadores. Lectura pública; alta y baja solo ADMIN. El nombre es único sin
     distinguir mayúsculas.
+- name: Favoritos
+  description: "Trabajadores que un empleador guarda en su lista. Es un dato privado\
+    \ (AL-SEC-006): todo el recurso exige sesión y ser el empleador titular de la\
+    \ lista o ADMIN."
+- name: Foro
+  description: "Publicaciones del foro de la comunidad, opcionalmente agrupadas por\
+    \ sector. Lectura pública (regla de `SecurityConfig` sobre `GET /foro/**`); publicar\
+    \ y borrar requieren sesión. Sin sesión, o para quien no es el autor ni ADMIN,\
+    \ el autor se devuelve sin email (AL-SEC-006). Los listados devuelven solo el\
+    \ contenido de la página pedida, sin total."
 - name: Horarios de disponibilidad
   description: Franjas semanales en las que un trabajador está disponible. Lectura
     pública; alta y baja del trabajador titular o ADMIN.
+- name: Notificaciones
+  description: "Avisos internos de la plataforma (p. ej. postulación recibida o cambio\
+    \ de estado de una postulación). Solo se guardan para consultarlos aquí: no se\
+    \ envían por email, WhatsApp ni push, y las preferencias del trabajador no los\
+    \ filtran. No hay alta por la API: los genera el servidor. Todo el recurso exige\
+    \ sesión y ser el destinatario o ADMIN."
 - name: Oportunidades laborales
   description: "Ofertas de trabajo publicadas por empleadores: búsqueda (pública y\
     \ con filtros), detalle, contacto del empleador, alta, edición, cierre, baja,\
@@ -49,6 +78,10 @@ tags:
     \ en los campos indicados, sin distinguir mayúsculas."
 - name: "Panel de administración: métricas"
   description: Indicadores del dashboard administrativo. Exige rol ADMIN.
+- name: Perfiles empresariales
+  description: "Datos de la empresa de un empleador (nombre, CUIT, descripción, sitio\
+    \ web, logo) y su verificación por un ADMIN. Lectura pública; cargarlo requiere\
+    \ plan PRO vigente. El perfil tiene su propio ID, distinto del ID del empleador."
 - name: Portafolio
   description: "Trabajos realizados que un trabajador muestra en su perfil. Lectura\
     \ pública; agregar ítems requiere plan PRO vigente del trabajador. Solo guarda\
@@ -61,6 +94,18 @@ tags:
 - name: Preferencias de notificación
   description: "Canales y alertas que elige un trabajador. Son datos privados (AL-SEC-006):\
     \ solo los ven y editan el titular o ADMIN."
+- name: Publicidades
+  description: "Anuncios de empleadores con fechas de publicación. Lectura pública\
+    \ (regla de `SecurityConfig` sobre `GET /publicidades/**`); publicar, editar y\
+    \ borrar exigen rol EMPLEADOR o ADMIN y ser el anunciante o ADMIN, y publicar\
+    \ o editar requiere que el anunciante tenga plan PRO vigente. Sin sesión, o para\
+    \ quien no es el anunciante ni ADMIN, el anunciante se devuelve sin email (AL-SEC-006)."
+- name: Reportes
+  description: "Denuncias de la comunidad y su moderación. Cualquier usuario con sesió\
+    n puede reportar; consultar y moderar exige rol ADMIN. Ciclo: PENDIENTE → EN_REVISION\
+    \ → RESUELTO o DESCARTADO (también directo desde PENDIENTE); RESUELTO y DESCARTADO\
+    \ son finales. Los listados devuelven solo el contenido de la página pedida, sin\
+    \ total ni orden garantizado."
 - name: Suscripciones
   description: Plan BASICO o PRO de cada usuario (un registro por usuario). Un usuario
     solo puede darse de alta o reactivar el plan BASICO; PRO lo asigna un ADMIN tras
@@ -74,6 +119,13 @@ tags:
   description: "Vista común de trabajadores y empleadores: perfil por ID, edición\
     \ con el discriminador `type` y moderación de cuentas por ADMIN. Los administradores\
     \ no se gestionan aquí."
+- name: Valoraciones
+  description: "Puntuación (1 a 5) y comentario que un empleador deja a un trabajador\
+    \ después de un trabajo con postulación COMPLETADA; una por par empleador-trabajador.\
+    \ Lectura pública (regla de `SecurityConfig` sobre `GET /valoraciones/**`): sin\
+    \ sesión, o para quien no es el autor, el trabajador valorado ni ADMIN, ambos\
+    \ se devuelven sin email (AL-SEC-006). Los listados devuelven solo el contenido\
+    \ de la página pedida, sin total ni orden garantizado."
 paths:
   /administradores:
     get:
@@ -1297,11 +1349,15 @@ paths:
   /comunicados:
     get:
       tags:
-      - comunicado-controller
+      - Comunicados
+      summary: Listar comunicados
+      description: "Público. Página de comunicados ordenados por fecha de emisión,\
+        \ del más reciente al más antiguo."
       operationId: comunicadoObtenerTodos
       parameters:
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -1309,6 +1365,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -1316,7 +1373,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Comunicados de la página pedida (vacía si no hay más)
           content:
             '*/*':
               schema:
@@ -1324,33 +1381,52 @@ paths:
                 items:
                   $ref: '#/components/schemas/ComunicadoDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
     post:
       tags:
-      - comunicado-controller
+      - Comunicados
+      summary: Publicar un comunicado
+      description: "Exige rol ADMIN. El emisor es el administrador de la sesión: el\
+        \ `emisor` del cuerpo se ignora (AL-SEC-010). La fecha de emisión la asigna\
+        \ el servidor."
       operationId: comunicadoCrear
       requestBody:
+        description: '`titulo` (hasta 150 caracteres) y `contenido` obligatorios;
+          `alcance` opcional (texto libre). `emisor` es obligatorio por validación
+          aunque su valor se ignora; `id` y `fechaEmision` se ignoran.'
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ComunicadoDTO'
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Comunicado publicado
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ComunicadoDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos: sin título, sin contenido o sin `emisor`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -1358,16 +1434,22 @@ paths:
   /comunicados/alcance/{alcance}:
     get:
       tags:
-      - comunicado-controller
+      - Comunicados
+      summary: Listar comunicados por alcance
+      description: "Público. Página de comunicados cuyo `alcance` coincide exactamente\
+        \ con el indicado, sin distinguir mayúsculas; sin orden garantizado. El alcance\
+        \ es texto libre: un valor desconocido devuelve una lista vacía."
       operationId: comunicadoObtenerPorAlcance
       parameters:
       - name: alcance
         in: path
+        description: "Alcance a filtrar (texto libre, sin distinguir mayúsculas)"
         required: true
         schema:
           type: string
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -1375,6 +1457,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -1382,7 +1465,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Comunicados de ese alcance en la página pedida
           content:
             '*/*':
               schema:
@@ -1390,7 +1473,11 @@ paths:
                 items:
                   $ref: '#/components/schemas/ComunicadoDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -1399,18 +1486,21 @@ paths:
   /comunicados/{id}:
     get:
       tags:
-      - comunicado-controller
+      - Comunicados
+      summary: Obtener un comunicado por ID
+      description: Público.
       operationId: comunicadoObtenerPorId
       parameters:
       - name: id
         in: path
+        description: ID del comunicado
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Comunicado encontrado
           content:
             '*/*':
               schema:
@@ -1418,32 +1508,48 @@ paths:
         "400":
           $ref: '#/components/responses/BadRequest'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Comunicado no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
     delete:
       tags:
-      - comunicado-controller
+      - Comunicados
+      summary: Eliminar un comunicado
+      description: "Exige rol ADMIN. Cualquier administrador puede borrar cualquier\
+        \ comunicado, no solo los propios."
       operationId: comunicadoEliminar
       parameters:
       - name: id
         in: path
+        description: ID del comunicado
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Comunicado eliminado
         "400":
           $ref: '#/components/responses/BadRequest'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Comunicado no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -1567,11 +1673,15 @@ paths:
   /donaciones:
     get:
       tags:
-      - donacion-controller
+      - Donaciones
+      summary: Listar todos los aportes
+      description: "Exige rol ADMIN. Página de aportes de todos los usuarios, del\
+        \ más reciente al más antiguo, sin filtrar por estado."
       operationId: donacionObtenerTodas
       parameters:
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -1579,6 +1689,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -1586,42 +1697,76 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Página de aportes con sus totales
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PaginaDTODonacionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
     post:
       tags:
-      - donacion-controller
+      - Donaciones
+      summary: Declarar un aporte
+      description: "Requiere sesión y que `usuario.id` sea el propio usuario o que\
+        \ actúe un ADMIN. El aporte queda PENDIENTE de verificación (ignora el `estado`\
+        \ recibido) y la fecha la asigna el servidor. Para verificarlo después, una\
+        \ transferencia o suscripción debe declarar `asuntoTransferencia`."
       operationId: donacionCrear
       requestBody:
+        description: "`usuario.id` y `monto` (mayor a cero) obligatorios; `moneda`\
+          \ opcional (por defecto `ARS`); `mecanismoPago` (texto libre, p. ej. `TRANSFERENCIA`;\
+          \ `SUSCRIPCION` otorga PRO al verificarse), `banco`, `tipoTransferencia`\
+          \ y `asuntoTransferencia` opcionales. `estado`, si llega, debe ser `PENDIENTE`,\
+          \ `VERIFICADO` o `RECHAZADO`, pero se ignora; `id` y `fechaDonacion` tambié\
+          n."
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/DonacionDTO'
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Aporte registrado en estado PENDIENTE
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/DonacionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos: sin usuario, monto no positivo o `estado`\
+            \ fuera de los valores permitidos"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: '`usuario.id` de otro usuario sin ser ADMIN'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Usuario no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -1629,17 +1774,23 @@ paths:
   /donaciones/usuario/{usuarioId}:
     get:
       tags:
-      - donacion-controller
+      - Donaciones
+      summary: Listar los aportes de un usuario
+      description: Requiere sesión y ser el usuario indicado o ADMIN. Página de aportes
+        sin orden garantizado; un usuario sin aportes (o inexistente) devuelve una
+        página vacía.
       operationId: donacionObtenerPorUsuario
       parameters:
       - name: usuarioId
         in: path
+        description: ID del usuario titular de los aportes
         required: true
         schema:
           type: integer
           format: int64
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -1647,6 +1798,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -1654,17 +1806,25 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Página de aportes del usuario con sus totales
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PaginaDTODonacionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el usuario indicado ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -1672,18 +1832,21 @@ paths:
   /donaciones/{id}:
     get:
       tags:
-      - donacion-controller
+      - Donaciones
+      summary: Obtener un aporte por ID
+      description: Requiere sesión y ser el titular del aporte o ADMIN.
       operationId: donacionObtenerPorId
       parameters:
       - name: id
         in: path
+        description: ID del aporte
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Aporte encontrado
           content:
             '*/*':
               schema:
@@ -1693,48 +1856,80 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el titular del aporte ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Aporte no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /donaciones/{id}/verificar:
     post:
       tags:
-      - donacion-controller
+      - Donaciones
+      summary: Verificar un aporte contra el banco
+      description: "Exige rol ADMIN. Compara el asunto (exacto) y el monto (sin importar\
+        \ los decimales escritos: 100.0 equivale a 100.00) con los declarados; si\
+        \ coinciden, el aporte PENDIENTE pasa a VERIFICADO. Si su `mecanismoPago`\
+        \ es `SUSCRIPCION`, además crea o reactiva el plan PRO del titular por un\
+        \ año desde hoy (no suma el año al vencimiento anterior). Si algo no coincide,\
+        \ el aporte no cambia. No hay operación para marcarlo RECHAZADO."
       operationId: donacionVerificarTransferencia
       parameters:
       - name: id
         in: path
+        description: ID del aporte
         required: true
         schema:
           type: integer
           format: int64
       - name: asunto
         in: query
+        description: Asunto que figura en el registro bancario; debe coincidir exactamente
+          con `asuntoTransferencia`
         required: true
         schema:
           type: string
       - name: monto
         in: query
+        description: Monto que figura en el registro bancario
         required: true
         schema:
           type: number
       responses:
         "200":
-          description: OK
+          description: Aporte verificado (y plan PRO otorgado si era una suscripción)
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/DonacionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Falta `asunto` o `monto`, el aporte ya fue procesado, el asunto\
+            \ o el monto no coinciden, o una suscripción sin usuario"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Aporte o usuario titular no encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2065,18 +2260,22 @@ paths:
   /favoritos/empleador/{empleadorId}:
     get:
       tags:
-      - favorito-controller
+      - Favoritos
+      summary: Listar los favoritos de un empleador
+      description: Requiere sesión y ser el empleador indicado o ADMIN. Sin paginación;
+        una lista sin favoritos (o de un empleador inexistente) responde vacía.
       operationId: favoritoObtenerPorEmpleador
       parameters:
       - name: empleadorId
         in: path
+        description: ID del empleador titular de la lista
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Trabajadores guardados por el empleador
           content:
             '*/*':
               schema:
@@ -2088,7 +2287,11 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el empleador indicado ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -2096,24 +2299,29 @@ paths:
   /favoritos/empleador/{empleadorId}/trabajador/{trabajadorId}:
     post:
       tags:
-      - favorito-controller
+      - Favoritos
+      summary: Agregar un trabajador a favoritos
+      description: Exige rol EMPLEADOR o ADMIN y ser el empleador indicado o ADMIN.
+        La fecha en que se guardó la asigna el servidor.
       operationId: favoritoAgregar
       parameters:
       - name: empleadorId
         in: path
+        description: ID del empleador titular de la lista
         required: true
         schema:
           type: integer
           format: int64
       - name: trabajadorId
         in: path
+        description: ID del trabajador a guardar
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Trabajador agregado a favoritos
           content:
             '*/*':
               schema:
@@ -2123,41 +2331,65 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol insuficiente o no es el empleador indicado ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Empleador o trabajador no encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El trabajador ya está en los favoritos del empleador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
     delete:
       tags:
-      - favorito-controller
+      - Favoritos
+      summary: Quitar un trabajador de favoritos
+      description: Exige rol EMPLEADOR o ADMIN y ser el empleador indicado o ADMIN.
       operationId: favoritoQuitar
       parameters:
       - name: empleadorId
         in: path
+        description: ID del empleador titular de la lista
         required: true
         schema:
           type: integer
           format: int64
       - name: trabajadorId
         in: path
+        description: ID del trabajador a quitar
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Trabajador quitado de favoritos
         "400":
           $ref: '#/components/responses/BadRequest'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol insuficiente o no es el empleador indicado ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: El trabajador no está en los favoritos del empleador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2165,11 +2397,15 @@ paths:
   /foro:
     get:
       tags:
-      - publicacion-foro-controller
+      - Foro
+      summary: Listar publicaciones del foro
+      description: "Público. Página de publicaciones, de la más reciente a la más\
+        \ antigua."
       operationId: publicacionForoObtenerTodas
       parameters:
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -2177,6 +2413,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -2184,7 +2421,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Publicaciones de la página pedida (vacía si no hay más)
           content:
             '*/*':
               schema:
@@ -2192,33 +2429,57 @@ paths:
                 items:
                   $ref: '#/components/schemas/PublicacionForoDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
     post:
       tags:
-      - publicacion-foro-controller
+      - Foro
+      summary: Publicar en el foro
+      description: Requiere sesión y que `autor.id` sea el propio usuario o que actúe
+        un ADMIN. La fecha de creación la asigna el servidor.
       operationId: publicacionForoCrear
       requestBody:
+        description: "`autor.id`, `titulo` (hasta 150 caracteres) y `contenido` obligatorios;\
+          \ `sector` opcional (hasta 100). `id` y `fechaCreacion` se ignoran."
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/PublicacionForoDTO'
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Publicación creada
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PublicacionForoDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos: sin autor, título o contenido, o textos demasiado\
+            \ largos"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: '`autor.id` de otro usuario sin ser ADMIN'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Autor no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2226,17 +2487,23 @@ paths:
   /foro/autor/{autorId}:
     get:
       tags:
-      - publicacion-foro-controller
+      - Foro
+      summary: Listar publicaciones de un autor
+      description: "Público. Página de publicaciones del usuario indicado, sin orden\
+        \ garantizado; un autor sin publicaciones (o inexistente) devuelve una lista\
+        \ vacía."
       operationId: publicacionForoObtenerPorAutor
       parameters:
       - name: autorId
         in: path
+        description: ID del usuario autor
         required: true
         schema:
           type: integer
           format: int64
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -2244,6 +2511,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -2251,7 +2519,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Publicaciones del autor en la página pedida
           content:
             '*/*':
               schema:
@@ -2259,7 +2527,11 @@ paths:
                 items:
                   $ref: '#/components/schemas/PublicacionForoDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -2268,16 +2540,23 @@ paths:
   /foro/sector/{sector}:
     get:
       tags:
-      - publicacion-foro-controller
+      - Foro
+      summary: Listar publicaciones de un sector
+      description: "Público (GH-56, HU-13). Página de publicaciones cuyo `sector`\
+        \ coincide con el indicado, sin distinguir mayúsculas e ignorando espacios\
+        \ al inicio y al final; un sector sin publicaciones devuelve una lista vací\
+        a."
       operationId: publicacionForoObtenerPorSector
       parameters:
       - name: sector
         in: path
+        description: "Sector a filtrar (texto libre, sin distinguir mayúsculas)"
         required: true
         schema:
           type: string
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -2285,6 +2564,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -2292,7 +2572,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Publicaciones del sector en la página pedida
           content:
             '*/*':
               schema:
@@ -2300,7 +2580,11 @@ paths:
                 items:
                   $ref: '#/components/schemas/PublicacionForoDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -2309,18 +2593,21 @@ paths:
   /foro/{id}:
     get:
       tags:
-      - publicacion-foro-controller
+      - Foro
+      summary: Obtener una publicación por ID
+      description: Público.
       operationId: publicacionForoObtenerPorId
       parameters:
       - name: id
         in: path
+        description: ID de la publicación
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Publicación encontrada
           content:
             '*/*':
               schema:
@@ -2328,32 +2615,48 @@ paths:
         "400":
           $ref: '#/components/responses/BadRequest'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Publicación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
     delete:
       tags:
-      - publicacion-foro-controller
+      - Foro
+      summary: Eliminar una publicación
+      description: "Exige rol TRABAJADOR, EMPLEADOR o ADMIN y ser el autor de la publicació\
+        n o ADMIN."
       operationId: publicacionForoEliminar
       parameters:
       - name: id
         in: path
+        description: ID de la publicación
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Publicación eliminada
         "400":
           $ref: '#/components/responses/BadRequest'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol insuficiente o no es el autor ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Publicación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -2489,18 +2792,22 @@ paths:
   /notificaciones/usuario/{usuarioId}:
     get:
       tags:
-      - notificacion-controller
+      - Notificaciones
+      summary: Listar las notificaciones de un usuario
+      description: "Requiere sesión y ser el usuario indicado o ADMIN. Todas sus notificaciones,\
+        \ leídas o no, de la más reciente a la más antigua, sin paginación."
       operationId: notificacionListarPorUsuario
       parameters:
       - name: usuarioId
         in: path
+        description: ID del usuario destinatario
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Notificaciones del usuario (vacía si no tiene)
           content:
             '*/*':
               schema:
@@ -2512,7 +2819,11 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el usuario indicado ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -2520,24 +2831,32 @@ paths:
   /notificaciones/usuario/{usuarioId}/leer-todas:
     patch:
       tags:
-      - notificacion-controller
+      - Notificaciones
+      summary: Marcar todas las notificaciones como leídas
+      description: Requiere sesión y ser el usuario indicado o ADMIN. Marca como leídas
+        todas las pendientes del usuario; si no hay ninguna también responde 204.
       operationId: notificacionMarcarTodasLeidas
       parameters:
       - name: usuarioId
         in: path
+        description: ID del usuario destinatario
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Notificaciones pendientes marcadas como leídas
         "400":
           $ref: '#/components/responses/BadRequest'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el usuario indicado ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "409":
@@ -2547,18 +2866,22 @@ paths:
   /notificaciones/usuario/{usuarioId}/no-leidas:
     get:
       tags:
-      - notificacion-controller
+      - Notificaciones
+      summary: Contar notificaciones no leídas
+      description: "Requiere sesión y ser el usuario indicado o ADMIN. Responde `{\"\
+        noLeidas\": n}`."
       operationId: notificacionContarNoLeidas
       parameters:
       - name: usuarioId
         in: path
+        description: ID del usuario destinatario
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Objeto con la cantidad de notificaciones no leídas en `noLeidas`
           content:
             '*/*':
               schema:
@@ -2571,7 +2894,11 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el usuario indicado ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -2579,18 +2906,22 @@ paths:
   /notificaciones/{id}/leer:
     patch:
       tags:
-      - notificacion-controller
+      - Notificaciones
+      summary: Marcar una notificación como leída
+      description: Requiere sesión y ser el destinatario de la notificación o ADMIN.
+        Marcar una ya leída no la cambia.
       operationId: notificacionMarcarLeida
       parameters:
       - name: id
         in: path
+        description: ID de la notificación
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Notificación marcada como leída
           content:
             '*/*':
               schema:
@@ -2600,9 +2931,17 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el destinatario ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Notificación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -3141,18 +3480,22 @@ paths:
   /perfiles-empresariales/empleador/{empleadorId}:
     get:
       tags:
-      - perfil-empresarial-controller
+      - Perfiles empresariales
+      summary: Obtener el perfil empresarial de un empleador
+      description: "Público. Hoy devuelve el perfil completo a cualquiera, incluidos\
+        \ el CUIT y el empleador y el supervisor con su email."
       operationId: perfilEmpresarialObtenerPorEmpleador
       parameters:
       - name: empleadorId
         in: path
+        description: ID del empleador (no del perfil)
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Perfil empresarial del empleador
           content:
             '*/*':
               schema:
@@ -3160,22 +3503,36 @@ paths:
         "400":
           $ref: '#/components/responses/BadRequest'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: El empleador no tiene perfil empresarial cargado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
     put:
       tags:
-      - perfil-empresarial-controller
+      - Perfiles empresariales
+      summary: Crear o actualizar el perfil empresarial
+      description: "Requiere sesión, ser el empleador indicado o ADMIN, y que el empleador\
+        \ tenga plan PRO vigente. Si el empleador ya tiene perfil lo sobrescribe con\
+        \ los valores recibidos (un campo omitido queda vacío); si no, lo crea. En\
+        \ ambos casos responde 200. La verificación no se modifica por esta vía."
       operationId: perfilEmpresarialGuardar
       parameters:
       - name: empleadorId
         in: path
+        description: ID del empleador dueño del perfil
         required: true
         schema:
           type: integer
           format: int64
       requestBody:
+        description: "`nombreEmpresa` obligatorio (hasta 100 caracteres); `cuit` (hasta\
+          \ 20, único entre empleadores), `descripcion`, `sitioWeb` (hasta 150) y\
+          \ `urlLogo` (hasta 255) opcionales. `id`, `verificado`, `empleador` y `supervisadoPor`\
+          \ se ignoran."
         content:
           application/json:
             schema:
@@ -3183,44 +3540,67 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Perfil creado o actualizado
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PerfilEmpresarialDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Datos inválidos o el empleador no tiene plan PRO vigente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: No es el empleador indicado ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Empleador no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El CUIT ya está registrado por otro empleador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /perfiles-empresariales/{id}/verificar:
     put:
       tags:
-      - perfil-empresarial-controller
+      - Perfiles empresariales
+      summary: Verificar un perfil empresarial
+      description: Exige rol ADMIN. Marca el perfil como verificado y registra como
+        supervisor al administrador de la sesión. Si ya estaba verificado lo devuelve
+        sin cambios (conserva el supervisor original). No hay rechazo ni revocación.
       operationId: perfilEmpresarialVerificar
       parameters:
       - name: id
         in: path
+        description: ID del perfil (no del empleador)
         required: true
         schema:
           type: integer
           format: int64
       - name: supervisorId
         in: query
+        description: "Opcional; si llega, debe ser el ID del administrador de la sesió\
+          n"
         required: false
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Perfil verificado
           content:
             '*/*':
               schema:
@@ -3230,9 +3610,18 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN o `supervisorId` distinto del administrador
+            de la sesión
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Perfil o administrador no encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -3766,11 +4155,14 @@ paths:
   /publicidades:
     get:
       tags:
-      - publicidad-controller
+      - Publicidades
+      summary: Listar todas las publicidades
+      description: "Público. Todas, activas o no y dentro o fuera de sus fechas, sin\
+        \ paginación ni orden garantizado. Para mostrar anuncios usar `GET /publicidades/vigentes`."
       operationId: publicidadObtenerTodas
       responses:
         "200":
-          description: OK
+          description: Todas las publicidades
           content:
             '*/*':
               schema:
@@ -3782,27 +4174,53 @@ paths:
       security: []
     post:
       tags:
-      - publicidad-controller
+      - Publicidades
+      summary: Publicar un anuncio
+      description: "Exige rol EMPLEADOR o ADMIN, que `anunciante.id` sea el propio\
+        \ empleador o que actúe un ADMIN, y que el anunciante tenga plan PRO vigente.\
+        \ El anuncio nuevo queda activo aunque llegue `activa: false`. Si el cuerpo\
+        \ trae `id`, en lugar de crear edita esa publicidad con las reglas de `PUT\
+        \ /publicidades/{id}` (y responde 201)."
       operationId: publicidadGuardar
       requestBody:
+        description: "`titulo` (hasta 120 caracteres), `fechaInicio`, `fechaFin` (igual\
+          \ o posterior al inicio) y `anunciante.id` (un empleador) obligatorios;\
+          \ `contenido`, `urlImagen` y `urlDestino` opcionales. `activa` se ignora\
+          \ en el alta."
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/PublicidadDTO'
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Publicidad creada y activa
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PublicidadDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos: sin título, fechas o anunciante, fin anterior\
+            \ al inicio, o el anunciante sin plan PRO vigente"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol insuficiente o `anunciante.id` de otro usuario sin ser
+            ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Anunciante no encontrado entre los empleadores
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -3810,18 +4228,22 @@ paths:
   /publicidades/anunciante/{anuncianteId}:
     get:
       tags:
-      - publicidad-controller
+      - Publicidades
+      summary: Listar las publicidades de un anunciante
+      description: "Público. Todas las del empleador indicado, sin filtrar por vigencia\
+        \ ni paginar; vacía si no tiene."
       operationId: publicidadObtenerPorAnunciante
       parameters:
       - name: anuncianteId
         in: path
+        description: ID del empleador anunciante
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Publicidades del anunciante
           content:
             '*/*':
               schema:
@@ -3838,11 +4260,14 @@ paths:
   /publicidades/vigentes:
     get:
       tags:
-      - publicidad-controller
+      - Publicidades
+      summary: Listar publicidades vigentes
+      description: "Público. Anuncios activos cuya fecha de inicio y de fin abarcan\
+        \ hoy (ambos días inclusive), sin paginación."
       operationId: publicidadObtenerVigentes
       responses:
         "200":
-          description: OK
+          description: Publicidades vigentes hoy (vacía si no hay)
           content:
             '*/*':
               schema:
@@ -3855,18 +4280,21 @@ paths:
   /publicidades/{id}:
     get:
       tags:
-      - publicidad-controller
+      - Publicidades
+      summary: Obtener una publicidad por ID
+      description: Público.
       operationId: publicidadObtenerPorId
       parameters:
       - name: id
         in: path
+        description: ID de la publicidad
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Publicidad encontrada
           content:
             '*/*':
               schema:
@@ -3874,22 +4302,36 @@ paths:
         "400":
           $ref: '#/components/responses/BadRequest'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Publicidad no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
       security: []
     put:
       tags:
-      - publicidad-controller
+      - Publicidades
+      summary: Editar un anuncio
+      description: "Exige rol EMPLEADOR o ADMIN, ser el anunciante de la publicidad\
+        \ o ADMIN, y que el anunciante tenga plan PRO vigente. Reemplaza todos los\
+        \ campos con los del cuerpo, incluido `activa` (si se omite, el anuncio queda\
+        \ inactivo). Solo ADMIN puede cambiar el anunciante."
       operationId: publicidadActualizar
       parameters:
       - name: id
         in: path
+        description: ID de la publicidad
         required: true
         schema:
           type: integer
           format: int64
       requestBody:
+        description: "`titulo` (hasta 120 caracteres), `fechaInicio`, `fechaFin` (igual\
+          \ o posterior al inicio) y `anunciante.id` (un empleador) obligatorios;\
+          \ `contenido`, `urlImagen` y `urlDestino` opcionales. `activa` indica si\
+          \ el anuncio se muestra; el `id` del cuerpo se reemplaza por el de la ruta."
         content:
           application/json:
             schema:
@@ -3897,45 +4339,71 @@ paths:
         required: true
       responses:
         "200":
-          description: OK
+          description: Publicidad actualizada
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/PublicidadDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos: sin título, fechas o anunciante, fin anterior\
+            \ al inicio, o el anunciante sin plan PRO vigente"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: "Rol insuficiente, no es el anunciante ni ADMIN, o un no ADMIN\
+            \ indica otro `anunciante.id`"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Publicidad o anunciante no encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
           $ref: '#/components/responses/InternalServerError'
     delete:
       tags:
-      - publicidad-controller
+      - Publicidades
+      summary: Eliminar un anuncio
+      description: Exige rol EMPLEADOR o ADMIN y ser el anunciante de la publicidad
+        o ADMIN. No exige plan PRO.
       operationId: publicidadEliminar
       parameters:
       - name: id
         in: path
+        description: ID de la publicidad
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Publicidad eliminada
         "400":
           $ref: '#/components/responses/BadRequest'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol insuficiente o no es el anunciante ni ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Publicidad no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -3943,11 +4411,14 @@ paths:
   /reportes:
     get:
       tags:
-      - reporte-controller
+      - Reportes
+      summary: Listar reportes
+      description: Exige rol ADMIN. Página de reportes en cualquier estado.
       operationId: reporteObtenerTodos
       parameters:
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -3955,6 +4426,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -3962,7 +4434,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Reportes de la página pedida (vacía si no hay más)
           content:
             '*/*':
               schema:
@@ -3970,36 +4442,67 @@ paths:
                 items:
                   $ref: '#/components/schemas/ReporteDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
     post:
       tags:
-      - reporte-controller
+      - Reportes
+      summary: Reportar
+      description: Requiere sesión y que `reportante.id` sea el propio usuario o que
+        actúe un ADMIN. El reporte queda PENDIENTE (ignora el `estado` recibido) y
+        la fecha la asigna el servidor.
       operationId: reporteCrear
       requestBody:
+        description: "`reportante.id`, `motivo` y `descripcion` obligatorios; `reportado.id`\
+          \ (usuario denunciado) y `sector` (hasta 100 caracteres) opcionales. `estado`,\
+          \ si llega, debe ser un estado válido, pero se ignora; `id`, `moderador`\
+          \ y `fechaCreacion` también."
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ReporteDTO'
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Reporte registrado en estado PENDIENTE
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ReporteDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos: sin reportante, motivo o descripción, o `estado`\
+            \ fuera de los valores permitidos"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: '`reportante.id` de otro usuario sin ser ADMIN'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Usuario reportante o reportado no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -4007,16 +4510,22 @@ paths:
   /reportes/estado/{estado}:
     get:
       tags:
-      - reporte-controller
+      - Reportes
+      summary: Listar reportes por estado
+      description: "Exige rol ADMIN. Página de reportes en el estado indicado, sin\
+        \ distinguir mayúsculas; un estado desconocido devuelve una lista vacía."
       operationId: reporteObtenerPorEstado
       parameters:
       - name: estado
         in: path
+        description: "`PENDIENTE`, `EN_REVISION`, `RESUELTO` o `DESCARTADO` (sin distinguir\
+          \ mayúsculas)"
         required: true
         schema:
           type: string
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -4024,6 +4533,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -4031,7 +4541,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Reportes en ese estado en la página pedida
           content:
             '*/*':
               schema:
@@ -4039,11 +4549,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/ReporteDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -4051,16 +4569,22 @@ paths:
   /reportes/sector/{sector}:
     get:
       tags:
-      - reporte-controller
+      - Reportes
+      summary: Listar reportes de un sector
+      description: "Exige rol ADMIN (GH-56, HU-13: bandeja de moderación por sector).\
+        \ Página de reportes cuyo `sector` coincide con el indicado, sin distinguir\
+        \ mayúsculas e ignorando espacios al inicio y al final."
       operationId: reporteObtenerPorSector
       parameters:
       - name: sector
         in: path
+        description: "Sector a filtrar (texto libre, sin distinguir mayúsculas)"
         required: true
         schema:
           type: string
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -4068,6 +4592,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -4075,7 +4600,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Reportes del sector en la página pedida
           content:
             '*/*':
               schema:
@@ -4083,11 +4608,19 @@ paths:
                 items:
                   $ref: '#/components/schemas/ReporteDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -4095,18 +4628,21 @@ paths:
   /reportes/{id}:
     get:
       tags:
-      - reporte-controller
+      - Reportes
+      summary: Obtener un reporte por ID
+      description: Exige rol ADMIN.
       operationId: reporteObtenerPorId
       parameters:
       - name: id
         in: path
+        description: ID del reporte
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Reporte encontrado
           content:
             '*/*':
               schema:
@@ -4116,49 +4652,79 @@ paths:
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Reporte no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /reportes/{id}/resolver:
     put:
       tags:
-      - reporte-controller
+      - Reportes
+      summary: Moderar un reporte
+      description: "Exige rol ADMIN. Pasa un reporte que no esté en un estado final\
+        \ a EN_REVISION, RESUELTO o DESCARTADO, y registra como moderador al administrador\
+        \ de la sesión (AL-SEC-010)."
       operationId: reporteResolver
       parameters:
       - name: id
         in: path
+        description: ID del reporte
         required: true
         schema:
           type: integer
           format: int64
       - name: moderadorId
         in: query
+        description: "Opcional; si llega, debe ser el ID del administrador de la sesió\
+          n"
         required: false
         schema:
           type: integer
           format: int64
       - name: estado
         in: query
+        description: "`EN_REVISION`, `RESUELTO` o `DESCARTADO` (sin distinguir mayú\
+          sculas); si se omite, `RESUELTO`"
         required: false
         schema:
           type: string
       responses:
         "200":
-          description: OK
+          description: Reporte con el nuevo estado (en mayúsculas) y su moderador
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ReporteDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "El reporte ya está RESUELTO o DESCARTADO, `estado` inválido\
+            \ o `moderadorId` distinto del administrador de la sesión"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Reporte o administrador de la sesión no encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
@@ -5024,45 +5590,78 @@ paths:
   /valoraciones:
     post:
       tags:
-      - valoracion-controller
+      - Valoraciones
+      summary: Valorar a un trabajador
+      description: "Exige rol EMPLEADOR o ADMIN y que `autor.id` sea el propio empleador\
+        \ o que actúe un ADMIN. El trabajador debe tener una postulación COMPLETADA\
+        \ en una oferta de ese empleador, y el empleador no debe haberlo valorado\
+        \ antes. La fecha la asigna el servidor."
       operationId: valoracionCrear
       requestBody:
+        description: "`autor.id` (el empleador), `trabajador.id` y `puntuacion` (entero\
+          \ de 1 a 5) obligatorios; `comentario` opcional. `id` y `fechaCreacion`\
+          \ se ignoran."
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/ValoracionDTO'
         required: true
       responses:
-        "200":
-          description: OK
+        "201":
+          description: Valoración registrada
           content:
             '*/*':
               schema:
                 $ref: '#/components/schemas/ValoracionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: "Datos inválidos (sin autor o trabajador, puntuación fuera\
+            \ de 1..5) o no hay una postulación COMPLETADA del trabajador en una oferta\
+            \ del empleador"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol insuficiente o `autor.id` de otro usuario sin ser ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "404":
+          description: Empleador o trabajador no encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
-          $ref: '#/components/responses/Conflict'
+          description: El empleador ya valoró a ese trabajador
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "500":
           $ref: '#/components/responses/InternalServerError'
   /valoraciones/autor/{autorId}:
     get:
       tags:
-      - valoracion-controller
+      - Valoraciones
+      summary: Listar las valoraciones de un empleador
+      description: Público. Página de valoraciones escritas por el empleador indicado;
+        vacía si no escribió ninguna (o no existe).
       operationId: valoracionObtenerPorAutor
       parameters:
       - name: autorId
         in: path
+        description: ID del empleador autor de las valoraciones
         required: true
         schema:
           type: integer
           format: int64
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -5070,6 +5669,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -5077,7 +5677,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Valoraciones escritas por el empleador en la página pedida
           content:
             '*/*':
               schema:
@@ -5085,7 +5685,11 @@ paths:
                 items:
                   $ref: '#/components/schemas/ValoracionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -5094,17 +5698,22 @@ paths:
   /valoraciones/trabajador/{trabajadorId}:
     get:
       tags:
-      - valoracion-controller
+      - Valoraciones
+      summary: Listar las valoraciones de un trabajador
+      description: Público. Página de valoraciones recibidas por el trabajador; vacía
+        si no tiene (o no existe).
       operationId: valoracionObtenerPorTrabajador
       parameters:
       - name: trabajadorId
         in: path
+        description: ID del trabajador valorado
         required: true
         schema:
           type: integer
           format: int64
       - name: page
         in: query
+        description: "Número de página, desde 0"
         required: false
         schema:
           type: integer
@@ -5112,6 +5721,7 @@ paths:
           default: 0
       - name: size
         in: query
+        description: "Tamaño de página, desde 1 (sin tope)"
         required: false
         schema:
           type: integer
@@ -5119,7 +5729,7 @@ paths:
           default: 10
       responses:
         "200":
-          description: OK
+          description: Valoraciones del trabajador en la página pedida
           content:
             '*/*':
               schema:
@@ -5127,7 +5737,11 @@ paths:
                 items:
                   $ref: '#/components/schemas/ValoracionDTO'
         "400":
-          $ref: '#/components/responses/BadRequest'
+          description: Paginación inválida (página negativa o tamaño menor a 1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
           $ref: '#/components/responses/NotFound'
         "500":
@@ -5136,18 +5750,22 @@ paths:
   /valoraciones/trabajador/{trabajadorId}/promedio:
     get:
       tags:
-      - valoracion-controller
+      - Valoraciones
+      summary: Obtener el promedio de un trabajador
+      description: "Público. Promedio de las puntuaciones recibidas, como número;\
+        \ `0.0` si no tiene valoraciones (o el trabajador no existe)."
       operationId: valoracionObtenerPromedioPorTrabajador
       parameters:
       - name: trabajadorId
         in: path
+        description: ID del trabajador valorado
         required: true
         schema:
           type: integer
           format: int64
       responses:
         "200":
-          description: OK
+          description: Promedio de puntuación (0.0 sin valoraciones)
           content:
             '*/*':
               schema:
@@ -5163,26 +5781,38 @@ paths:
   /valoraciones/{id}:
     delete:
       tags:
-      - valoracion-controller
+      - Valoraciones
+      summary: Eliminar una valoración
+      description: Exige rol ADMIN (moderación). El empleador autor no puede borrar
+        la suya.
       operationId: valoracionEliminar
       parameters:
       - name: id
         in: path
+        description: ID de la valoración
         required: true
         schema:
           type: integer
           format: int64
       responses:
-        "200":
-          description: OK
+        "204":
+          description: Valoración eliminada
         "400":
           $ref: '#/components/responses/BadRequest'
         "401":
           $ref: '#/components/responses/Unauthorized'
         "403":
-          $ref: '#/components/responses/Forbidden'
+          description: Rol distinto de ADMIN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "404":
-          $ref: '#/components/responses/NotFound'
+          description: Valoración no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         "409":
           $ref: '#/components/responses/Conflict'
         "500":
